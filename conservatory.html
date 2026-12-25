@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>Aetheria - Moonlit Conservatory</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js">
+</script>
+
+<script>
+AFRAME.registerComponent("discover", {
+  schema: {message: {type: "string"}},
+
+  init: function() {
+    this.el.addEventListener("click", () => {
+      document.querySelector("#story")
+        .setAttribute("value", this.data.message);
+    });
+  }
+});
+</script>
+</head>
+
+<body>
+
+<a-scene background="color: #15112d">
+
+<!-- MOONLIT SKY -->
+<a-sky color="#15112d"></a-sky>
+
+<a-sphere
+ position="-15 14 -25"
+ radius="4"
+ color="#e8ddff"
+ material="emissive: #8573b0;
+ emissiveIntensity: 0.6">
+</a-sphere>
+
+<!-- LIGHTING -->
+<a-light type="ambient"
+ color="#c9b9ff"
+ intensity="0.8">
+</a-light>
+
+<a-light type="point"
+ position="0 7 0"
+ color="#ffe5cc"
+ intensity="1.4">
+</a-light>
+
+<!-- MARBLE FLOOR -->
+<a-plane
+ rotation="-90 0 0"
+ width="24"
+ height="24"
+ color="#e9e4f5">
+</a-plane>
+
+<!-- SILVER COLUMNS -->
+<a-entity id="columns"></a-entity>
+
+<!-- GLASS ROOF -->
+<a-box
+ position="0 8 0"
+ width="23"
+ height="0.12"
+ depth="23"
+ material="color: #b8c5e9;
+ transparent: true;
+ opacity: 0.2">
+</a-box>
+
+<!-- ROSE GARDEN -->
+<a-entity id="roses"></a-entity>
+
+<!-- GRAND PIANO -->
+<a-box
+ position="-4 0.9 -3"
+ width="3"
+ height="0.6"
+ depth="2"
+ color="#16121d">
+</a-box>
+
+<a-box
+ position="-4 1.25 -3.5"
+ width="3"
+ height="0.1"
+ depth="1"
+ color="#27202e">
+</a-box>
+
+<a-box
+ class="clickable"
+ discover="message: A melody for the traveler who opened the seventh door."
+ position="-4 1.15 -1.95"
+ width="2.8"
+ height="0.1"
+ depth="0.5"
+ color="#fff8ee">
+</a-box>
+
+<!-- FOUNTAIN -->
+<a-cylinder
+ position="0 0.35 -5"
+ radius="2"
+ height="0.7"
+ color="#d5c8e8">
+</a-cylinder>
+
+<a-cylinder
+ position="0 0.72 -5"
+ radius="1.7"
+ height="0.1"
+ color="#7cbfd6">
+</a-cylinder>
+
+<a-cylinder
+ position="0 1.4 -5"
+ radius="0.3"
+ height="1.4"
+ color="#ddd4f0">
+</a-cylinder>
+
+<a-sphere
+ position="0 2.2 -5"
+ radius="0.45"
+ color="#a8e9ff"
+ material="emissive: #4c9fba;
+ emissiveIntensity: 0.7">
+</a-sphere>
+
+<!-- CHRISTMAS TREE -->
+<a-cylinder
+ position="5 0.7 -4"
+ radius="0.25"
+ height="1.4"
+ color="#65432d">
+</a-cylinder>
+
+<a-cone
+ position="5 2.5 -4"
+ radius-bottom="1.8"
+ height="4"
+ color="#235b4c">
+</a-cone>
+
+<a-sphere
+ position="5 4.6 -4"
+ radius="0.35"
+ color="#ffdc7d"
+ material="emissive: #ffbc52;
+ emissiveIntensity: 0.9">
+</a-sphere>
+
+<!-- LUCIEN'S PORTRAIT -->
+<a-box
+ position="0 3 -11.7"
+ width="3.5"
+ height="5"
+ depth="0.25"
+ color="#d7b875">
+</a-box>
+
+<a-plane
+ position="0 3 -11.52"
+ width="3.1"
+ height="4.6"
+ color="#554875">
+</a-plane>
+
+<!-- STYLIZED SILVER-EYED PRINCE -->
+<a-sphere
+ position="0 3.5 -11.4"
+ radius="0.75"
+ color="#e8c5b2">
+</a-sphere>
+
+<a-sphere
+ position="-0.25 3.6 -10.72"
+ radius="0.08"
+ color="#b5d4ed">
+</a-sphere>
+
+<a-sphere
+ position="0.25 3.6 -10.72"
+ radius="0.08"
+ color="#b5d4ed">
+</a-sphere>
+
+<a-cone
+ position="0 2.1 -11.2"
+ radius-bottom="1"
+ height="1.8"
+ color="#f5f2ff">
+</a-cone>
+
+<a-text
+ value="LUCIEN"
+ position="0 0.6 -11.3"
+ align="center"
+ width="4"
+ color="#f5dc9e">
+</a-text>
+
+<a-plane
+ class="clickable"
+ discover="message: No masks tonight, Konstantin. Welcome to our second world. - Lucien"
+ position="0 3 -11.2"
+ width="3.5"
+ height="5"
+ material="opacity: 0; transparent: true">
+</a-plane>
+
+<!-- STORY MESSAGE -->
+<a-text
+ id="story"
+ value="Welcome to the Moonlit Conservatory"
+ position="0 4 -7"
+ align="center"
+ width="9"
+ color="#ffffff">
+</a-text>
+
+<!-- RETURN PORTAL -->
+<a-link
+ href="index.html"
+ title="Return to the Observatory"
+ position="8 2 0"
+ rotation="0 -90 0">
+</a-link>
+
+<!-- PLAYER -->
+<a-entity position="0 0 7">
+
+<a-camera
+ look-controls
+ wasd-controls>
+
+<a-cursor
+ raycaster="objects: .clickable"
+ color="#ffffff">
+</a-cursor>
+
+</a-camera>
+
+<a-entity
+ laser-controls="hand: right"
+ raycaster="objects: .clickable">
+</a-entity>
+
+</a-entity>
+
+</a-scene>
+
+<script>
+
+// Silver columns
+const columns = document.querySelector("#columns");
+
+for(let i = 0; i < 12; i++) {
+  const angle = i * Math.PI * 2 / 12;
+  const x = Math.sin(angle) * 10;
+  const z = Math.cos(angle) * 10;
+
+  const column = document.createElement("a-cylinder");
+
+  column.setAttribute("position", `${x} 3.5 ${z}`);
+  column.setAttribute("radius", "0.35");
+  column.setAttribute("height", "7");
+  column.setAttribute("color", "#e7e0f5");
+
+  columns.appendChild(column);
+}
+
+// Magical rose garden
+const roses = document.querySelector("#roses");
+
+for(let i = 0; i < 24; i++) {
+  const angle = i * Math.PI * 2 / 24;
+  const x = Math.sin(angle) * 8;
+  const z = Math.cos(angle) * 8;
+
+  const flower = document.createElement("a-entity");
+
+  flower.setAttribute("position", `${x} 0 ${z}`);
+
+  flower.innerHTML = `
+    <a-cylinder
+      position="0 0.5 0"
+      radius="0.04"
+      height="1"
+      color="#39754e">
+    </a-cylinder>
+
+    <a-sphere
+      position="0 1.05 0"
+      radius="0.22"
+      color="#fff0f5"
+      material="emissive: #b97b9b;
+      emissiveIntensity: 0.3">
+    </a-sphere>
+  `;
+
+  roses.appendChild(flower);
+}
+
+</script>
+
+</body>
+</html>
