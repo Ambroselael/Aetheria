@@ -35,7 +35,12 @@ AFRAME.registerComponent("magic-door", {
   schema: { number: { type: "int" } },  
  
   init: function () {  
-    this.el.addEventListener("click", () => {  
+    this.el.addEventListener("click", () => { 
+     If (this.data.number === 7) {
+      window.location.href =
+       "conservatory.html";
+          return;
+       }
       const messages = [  
         "Wonder begins when the masks fall.",  
         "Beyond this door lies an ocean of stars.",  
