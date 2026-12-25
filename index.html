@@ -1,0 +1,324 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<title>Aetheria - The Observatory</title>  
+ 
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>  
+ 
+<style>  
+body {  
+  margin: 0;  
+  font-family: Georgia, serif;  
+}  
+#instructions {  
+  position: fixed;  
+  top: 12px;  
+  left: 12px;  
+  z-index: 10;  
+  background: rgba(20, 12, 48, 0.88);  
+  color: white;  
+  padding: 14px;  
+  border-radius: 12px;  
+  max-width: 290px;  
+  line-height: 1.5;  
+}  
+button {  
+  padding: 8px 12px;  
+  cursor: pointer;  
+}  
+</style>  
+ 
+<script>  
+AFRAME.registerComponent("magic-door", {  
+  schema: { number: { type: "int" } },  
+ 
+  init: function () {  
+    this.el.addEventListener("click", () => {  
+      const messages = [  
+        "Wonder begins when the masks fall.",  
+        "Beyond this door lies an ocean of stars.",  
+        "Knowledge is a compass, never a cage.",  
+        "Every traveler deserves a second chance.",  
+        "The finest gifts need no recognition.",  
+        "Mercy is not forgetfulness.",  
+        "What shall we make together?"  
+      ];  
+ 
+      const message = messages[this.data.number - 1];  
+ 
+      document.querySelector("#message")  
+        .setAttribute("value", message);  
+    });  
+  }  
+});  
+ 
+AFRAME.registerComponent("magic-compass", {  
+  init: function () {  
+    this.el.addEventListener("click", () => {  
+      document.querySelector("#message").setAttribute(  
+        "value",  
+        "Konstantin, follow your curiosity. - Lucien"  
+      );  
+    });  
+  }  
+});  
+</script>  
+</head>  
+ 
+<body>  
+ 
+<div id="instructions">  
+  <strong>✨ Welcome to Aetheria</strong>  
+  <p>  
+    Explore the observatory and discover  
+    the secrets of its seven doors.  
+  </p>  
+  <p>  
+    Desktop: WASD to move, mouse to look.<br>  
+    VR: Select Enter VR and use your controller.  
+  </p>  
+  <button onclick="this.parentElement.remove()">  
+    Begin Exploring  
+  </button>  
+</div>  
+ 
+<a-scene  
+  background="color: #17112f"  
+  fog="type: linear; color: #241a48; near: 20; far: 80"  
+  vr-mode-ui="enabled: true">  
+ 
+  <!-- Lighting -->  
+  <a-light  
+    type="ambient"  
+    color="#b5a8e0"  
+    intensity="0.8">  
+  </a-light>  
+ 
+  <a-light  
+    type="directional"  
+    position="-5 12 4"  
+    intensity="1">  
+  </a-light>  
+ 
+  <!-- Violet sky -->  
+  <a-sky color="#17112f"></a-sky>  
+ 
+  <!-- Observatory floor -->  
+  <a-cylinder  
+    position="0 -0.5 0"  
+    radius="13"  
+    height="1"  
+    color="#e5e0f5">  
+  </a-cylinder>  
+ 
+  <!-- Decorative ring -->  
+  <a-torus  
+    position="0 0.05 0"  
+    rotation="-90 0 0"  
+    radius="11.5"  
+    radius-tubular="0.1"  
+    color="#b99bdf">  
+  </a-torus>  
+ 
+  <!-- Central pedestal -->  
+  <a-cylinder  
+    position="0 0.8 0"  
+    radius="0.7"  
+    height="1.6"  
+    color="#f2eafa">  
+  </a-cylinder>  
+ 
+  <!-- Magical compass -->  
+  <a-torus  
+    class="clickable"  
+    magic-compass  
+    position="0 1.8 0"  
+    rotation="-90 0 0"  
+    radius="0.6"  
+    radius-tubular="0.12"  
+    color="#ffdc89"  
+    animation="  
+      property: rotation;  
+      to: -90 360 0;  
+      loop: true;  
+      dur: 12000;  
+      easing: linear">  
+  </a-torus>  
+ 
+  <a-cone  
+    position="0 1.9 0"  
+    radius-bottom="0.2"  
+    height="0.5"  
+    color="#f7c8ff">  
+  </a-cone>  
+ 
+  <!-- Message -->  
+  <a-text  
+    id="message"  
+    value="Seven doors. One horizon."  
+    position="0 3.5 -5"  
+    align="center"  
+    width="8"  
+    color="#ffffff">  
+  </a-text>  
+ 
+  <!-- Seven doors -->  
+  <a-entity id="doors"></a-entity>  
+ 
+  <!-- Floating islands -->  
+  <a-entity id="islands"></a-entity>  
+ 
+  <!-- Two celestial lights -->  
+  <a-sphere  
+    position="-22 14 -45"  
+    radius="5"  
+    color="#d5c6ff"  
+    material="emissive: #63539a; emissiveIntensity: 0.5">  
+  </a-sphere>  
+ 
+  <a-sphere  
+    position="24 11 -49"  
+    radius="3"  
+    color="#ffdfbd"  
+    material="emissive: #b47b69; emissiveIntensity: 0.5">  
+  </a-sphere>  
+ 
+  <!-- Player -->  
+  <a-entity position="0 0 7">  
+ 
+    <a-camera  
+      look-controls  
+      wasd-controls>  
+ 
+      <a-cursor  
+        raycaster="objects: .clickable"  
+        color="#ffffff">  
+      </a-cursor>  
+ 
+    </a-camera>  
+ 
+    <a-entity  
+      laser-controls="hand: right"  
+      raycaster="objects: .clickable">  
+    </a-entity>  
+ 
+  </a-entity>  
+ 
+</a-scene>  
+ 
+<script>  
+ 
+// Create seven interactive doors  
+const doors = document.querySelector("#doors");  
+ 
+for (let i = 0; i < 7; i++) {  
+ 
+  const angle = i * Math.PI * 2 / 7;  
+  const x = Math.sin(angle) * 9;  
+  const z = -Math.cos(angle) * 9;  
+ 
+  const door = document.createElement("a-entity");  
+ 
+  door.setAttribute("position", `${x} 0 ${z}`);  
+  door.setAttribute(  
+    "rotation",  
+    `0 ${-angle * 180 / Math.PI} 0`  
+  );  
+ 
+  door.innerHTML = `  
+    <a-box  
+      position="-1.2 1.6 0"  
+      width="0.3"  
+      height="3.3"  
+      depth="0.6"  
+      color="#eee6ff">  
+    </a-box>  
+ 
+    <a-box  
+      position="1.2 1.6 0"  
+      width="0.3"  
+      height="3.3"  
+      depth="0.6"  
+      color="#eee6ff">  
+    </a-box>  
+ 
+    <a-box  
+      position="0 3.25 0"  
+      width="2.7"  
+      height="0.3"  
+      depth="0.6"  
+      color="#eee6ff">  
+    </a-box>  
+ 
+    <a-plane  
+      class="clickable"  
+      magic-door="number: ${i + 1}"  
+      position="0 1.6 0"  
+      width="2.1"  
+      height="3"  
+      color="#6653aa"  
+      material="side: double; emissive: #55419a;  
+                emissiveIntensity: 0.5">  
+    </a-plane>  
+ 
+    <a-text  
+      value="${i + 1}"  
+      position="0 1.65 0.05"  
+      align="center"  
+      width="5"  
+      color="#fff5cc">  
+    </a-text>  
+  `;  
+ 
+  doors.appendChild(door);  
+}  
+ 
+// Create floating islands  
+const islands = document.querySelector("#islands");  
+ 
+for (let i = 0; i < 9; i++) {  
+ 
+  const angle = i * Math.PI * 2 / 9;  
+  const radius = 24 + (i % 3) * 7;  
+ 
+  const x = Math.sin(angle) * radius;  
+  const z = Math.cos(angle) * radius;  
+ 
+  const island = document.createElement("a-entity");  
+ 
+  island.setAttribute(  
+    "position",  
+    `${x} ${-2 + (i % 3) * 2} ${z}`  
+  );  
+ 
+  island.innerHTML = `  
+    <a-cone  
+      rotation="180 0 0"  
+      radius-bottom="4"  
+      height="6"  
+      color="#645782">  
+    </a-cone>  
+ 
+    <a-cylinder  
+      position="0 3 0"  
+      radius="4"  
+      height="0.6"  
+      color="#8e82b0">  
+    </a-cylinder>  
+ 
+    <a-sphere  
+      position="0 4.2 0"  
+      radius="1.3"  
+      color="#d6c1ff">  
+    </a-sphere>  
+  `;  
+ 
+  islands.appendChild(island);  
+}  
+ 
+</script>  
+ 
+</body>  
+</html>
