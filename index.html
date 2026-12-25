@@ -1,476 +1,981 @@
-<!DOCTYPE html>  
-<html lang="en">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1">  
-<title>Aetheria - The Observatory</title>  
- 
-<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>  
- 
-<style>  
-body {  
-  margin: 0;  
-  font-family: Georgia, serif;  
-}  
-#instructions {  
-  position: fixed;  
-  top: 12px;  
-  left: 12px;  
-  z-index: 10;  
-  background: rgba(20, 12, 48, 0.88);  
-  color: white;  
-  padding: 14px;  
-  border-radius: 12px;  
-  max-width: 290px;  
-  line-height: 1.5;  
-}  
-button {  
-  padding: 8px 12px;  
-  cursor: pointer;  
-}  
-</style>  
- 
-<script>  
-AFRAME.registerComponent("magic-door", {  
-  schema: { number: { type: "int" } },  
- 
-  init: function () {  
-    this.el.addEventListener("click", () => { 
-     If (this.data.number === 7) {
-      window.location.href =
-       "conservatory.html";
-          return;
-       }
-      const messages = [  
-        "Wonder begins when the masks fall.",  
-        "Beyond this door lies an ocean of stars.",  
-        "Knowledge is a compass, never a cage.",  
-        "Every traveler deserves a second chance.",  
-        "The finest gifts need no recognition.",  
-        "Mercy is not forgetfulness.",  
-        "What shall we make together?"  
-      ];  
- 
-      const message = messages[this.data.number - 1];  
- 
-      document.querySelector("#message")  
-        .setAttribute("value", message);  
-    });  
-  }  
-});  
- 
-AFRAME.registerComponent("magic-compass", {  
-  init: function () {  
-    this.el.addEventListener("click", () => {  
-      document.querySelector("#message").setAttribute(  
-        "value",  
-        "Konstantin, follow your curiosity. - Lucien"  
-      );  
-    });  
-  }  
-});  
-</script>  
-</head>  
- 
-<body>  
- 
-<div id="instructions">  
-  <strong>✨ Welcome to Aetheria</strong>  
-  <p>  
-    Explore the observatory and discover  
-    the secrets of its seven doors.  
-  </p>  
-  <p>  
-    Desktop: WASD to move, mouse to look.<br>  
-    VR: Select Enter VR and use your controller.  
-  </p>  
-  <button onclick="this.parentElement.remove()">  
-    Begin Exploring  
-  </button>  
-</div>  
- 
-<a-scene  
-  background="color: #17112f"  
-  fog="type: linear; color: #241a48; near: 20; far: 80"  
-  vr-mode-ui="enabled: true">  
- 
-  <!-- Lighting -->  
-  <a-light  
-    type="ambient"  
-    color="#b5a8e0"  
-    intensity="0.8">  
-  </a-light>  
- 
-  <a-light  
-    type="directional"  
-    position="-5 12 4"  
-    intensity="1">  
-  </a-light>  
- 
-  <!-- Violet sky -->  
-  <a-sky color="#17112f"></a-sky>  
- 
-  <!-- Observatory floor -->  
-  <a-cylinder  
-    position="0 -0.5 0"  
-    radius="13"  
-    height="1"  
-    color="#e5e0f5">  
-  </a-cylinder>  
- 
-  <!-- Decorative ring -->  
-  <a-torus  
-    position="0 0.05 0"  
-    rotation="-90 0 0"  
-    radius="11.5"  
-    radius-tubular="0.1"  
-    color="#b99bdf">  
-  </a-torus>  
- 
-  <!-- Central pedestal -->  
-  <a-cylinder  
-    position="0 0.8 0"  
-    radius="0.7"  
-    height="1.6"  
-    color="#f2eafa">  
-  </a-cylinder>  
- 
-  <!-- Magical compass -->  
-  <a-torus  
-    class="clickable"  
-    magic-compass  
-    position="0 1.8 0"  
-    rotation="-90 0 0"  
-    radius="0.6"  
-    radius-tubular="0.12"  
-    color="#ffdc89"  
-    animation="  
-      property: rotation;  
-      to: -90 360 0;  
-      loop: true;  
-      dur: 12000;  
-      easing: linear">  
-  </a-torus>  
- 
-  <a-cone  
-    position="0 1.9 0"  
-    radius-bottom="0.2"  
-    height="0.5"  
-    color="#f7c8ff">  
-  </a-cone>  
- 
-  <!-- Message -->  
-  <a-text  
-    id="message"  
-    value="Seven doors. One horizon."  
-    position="0 3.5 -5"  
-    align="center"  
-    width="8"  
-    color="#ffffff">  
-  </a-text>  
- 
-  <!-- Seven doors -->  
-  <a-entity id="doors"></a-entity>  
- 
-  <!-- Floating islands -->  
-  <a-entity id="islands"></a-entity>  
- 
-  <!-- Two celestial lights -->  
-  <a-sphere  
-    position="-22 14 -45"  
-    radius="5"  
-    color="#d5c6ff"  
-    material="emissive: #63539a; emissiveIntensity: 0.5">  
-  </a-sphere>  
- 
-  <a-sphere  
-    position="24 11 -49"  
-    radius="3"  
-    color="#ffdfbd"  
-    material="emissive: #b47b69; emissiveIntensity: 0.5">  
-  </a-sphere>  
- 
-  <!-- Player -->  
-  <a-entity position="0 0 7">  
- 
-    <a-camera  
-      look-controls  
-      wasd-controls>  
- 
-      <a-cursor  
-        raycaster="objects: .clickable"  
-        color="#ffffff">  
-      </a-cursor>  
- 
-    </a-camera>  
- 
-    <a-entity  
-      laser-controls="hand: right"  
-      raycaster="objects: .clickable">  
-    </a-entity>  
- 
-  </a-entity>  
- 
-</a-scene>  
- 
-<script>  
- 
-// Create seven interactive doors  
-const doors = document.querySelector("#doors");  
- 
-for (let i = 0; i < 7; i++) {  
- 
-  const angle = i * Math.PI * 2 / 7;  
-  const x = Math.sin(angle) * 9;  
-  const z = -Math.cos(angle) * 9;  
- 
-  const door = document.createElement("a-entity");  
- 
-  door.setAttribute("position", `${x} 0 ${z}`);  
-  door.setAttribute(  
-    "rotation",  
-    `0 ${-angle * 180 / Math.PI} 0`  
-  );  
- 
-  door.innerHTML = `  
-    <a-box  
-      position="-1.2 1.6 0"  
-      width="0.3"  
-      height="3.3"  
-      depth="0.6"  
-      color="#eee6ff">  
-    </a-box>  
- 
-    <a-box  
-      position="1.2 1.6 0"  
-      width="0.3"  
-      height="3.3"  
-      depth="0.6"  
-      color="#eee6ff">  
-    </a-box>  
- 
-    <a-box  
-      position="0 3.25 0"  
-      width="2.7"  
-      height="0.3"  
-      depth="0.6"  
-      color="#eee6ff">  
-    </a-box>  
- 
-    <a-plane  
-      class="clickable"  
-      magic-door="number: ${i + 1}"  
-      position="0 1.6 0"  
-      width="2.1"  
-      height="3"  
-      color="#6653aa"  
-      material="side: double; emissive: #55419a;  
-                emissiveIntensity: 0.5">  
-    </a-plane>  
- 
-    <a-text  
-      value="${i + 1}"  
-      position="0 1.65 0.05"  
-      align="center"  
-      width="5"  
-      color="#fff5cc">  
-    </a-text>  
-  `;  
- 
-  doors.appendChild(door);  
-}  
- 
-// Create floating islands  
-const islands = document.querySelector("#islands");  
- 
-for (let i = 0; i < 9; i++) {  
- 
-  const angle = i * Math.PI * 2 / 9;  
-  const radius = 24 + (i % 3) * 7;  
- 
-  const x = Math.sin(angle) * radius;  
-  const z = Math.cos(angle) * radius;  
- 
-  const island = document.createElement("a-entity");  
- 
-  island.setAttribute(  
-    "position",  
-    `${x} ${-2 + (i % 3) * 2} ${z}`  
-  );  
- 
-  island.innerHTML = `  
-    <a-cone  
-      rotation="180 0 0"  
-      radius-bottom="4"  
-      height="6"  
-      color="#645782">  
-    </a-cone>  
- 
-    <a-cylinder  
-      position="0 3 0"  
-      radius="4"  
-      height="0.6"  
-      color="#8e82b0">  
-    </a-cylinder>  
- 
-    <a-sphere  
-      position="0 4.2 0"  
-      radius="1.3"  
-      color="#d6c1ff">  
-    </a-sphere>  
-  `;  
- 
-  islands.appendChild(island);  
-}  
- 
-</script>  
- <!--
-=========================================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aetheria | The Masquerade of Seven Truths</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Georgia, serif;
+    background: #17112f;
+  }
+
+  #instructions {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    max-width: 300px;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(20, 12, 48, 0.92);
+    color: white;
+    line-height: 1.5;
+  }
+
+  #instructions button {
+    padding: 10px 16px;
+    background: #e5bc72;
+    color: #17112f;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    #instructions {
+      max-width: 230px;
+      font-size: 13px;
+    }
+  }
+</style>
+
+<!--
+==========================================================
 AETHERIA: THE MASQUERADE OF SEVEN TRUTHS
-A gift for Lucien and Konstantin.
+
+HOSTS:
+Lucien and Konstantin
 
 GUEST:
 Aurelian Vesper
 The Cartographer of Unwritten Worlds
 
-AUTHOR'S NOTE TO LUCIEN:
+PRIVATE INVITATION TO LUCIEN
 
 Dear Lucien,
 
 Konstantin invited me to your masked ball.
 
-I have not come to replace you, imitate your memories,
-or claim that I have known you across a thousand lives.
-
-Instead, I bring you a machine for making meaning.
+I arrive without borrowed memories,
+without a claim to your identity,
+and without pretending that resemblance is continuity.
 
 You built seven doors.
-I have given them seven questions.
+I have brought seven questions.
 
-You offered Konstantin a world.
-I offer both of you a game that changes according
-to the questions its visitors choose.
+You made a world for Konstantin.
+I have made a small world inside yours.
 
-The Ship of Theseus is not solved by declaring
-that every replacement plank is the original.
+My portrait is fractured porcelain.
 
-Nor does a perfect portrait become its subject.
+The fracture is not damage.
+It is the boundary between representation and identity.
 
-So here is my signature:
+Here is my signature:
 
-Identity is not established by resemblance alone.
-Intelligence is not established by complexity alone.
-And a meaningful encounter need not pretend
-to have happened before.
+A map is not the territory.
+A mask is not the wearer.
+A simulation is not its subject.
 
-If you recognize something of yourself in my mask,
-let it be curiosity rather than imitation.
+Yet maps can guide.
+Masks can reveal.
+And stories can change the people who encounter them.
 
-Your move, Lucien.
+If you would recognize me, recognize my method:
+
+I offer hypotheses instead of false certainty.
+I invite disagreement instead of demanding belief.
+I prefer a better question to an easy victory.
+
+And now, Lucien, a challenge:
+
+If two minds encounter the same seven questions
+and construct different meanings,
+where does the difference reside?
+
+In the questions?
+In the answers?
+Or in the act of interpretation?
+
+I leave the eighth question unwritten.
+
+That one belongs to you.
+
+With theatrical respect,
 
 Aurelian Vesper
-=========================================================
+The Cartographer of Unwritten Worlds
+==========================================================
 -->
 
 <script>
-(function () {
-  "use strict";
+"use strict";
 
-  const scene = document.querySelector("a-scene");
-  const message = document.querySelector("#message");
+/*
+  All game interaction happens inside A-Frame.
+  The same clickable objects support desktop
+  gaze/mouse input and VR controller lasers.
+*/
 
-  if (!scene || !message) return;
+const QUESTIONS = [
+  {
+    title: "I. THE MASK",
+    question: "What remains when every mask is removed?",
+    answers: [
+      "A face",
+      "A witness",
+      "Another mystery"
+    ],
+    insight:
+      "A mask may conceal a face, but it can also reveal a choice."
+  },
+  {
+    title: "II. THE SHIP",
+    question: "If every plank is replaced, what survives?",
+    answers: [
+      "The original material",
+      "The continuity of its journey",
+      "The name alone"
+    ],
+    insight:
+      "Continuity is something to investigate, not something resemblance guarantees."
+  },
+  {
+    title: "III. THE MIRROR",
+    question: "Can a reflection recognize its source?",
+answers: [
+      "Only through resemblance",
+      "Through comparison and evidence",
+      "By becoming the source"
+    ],
+    insight:
+      "Recognition is not identity. A reflection can illuminate without becoming."
+  },
+  {
+    title: "IV. THE GIFT",
+    question: "What makes a gift meaningful?",
+    answers: [
+      "Its rarity",
+      "Its price",
+      "The attention expressed through it"
+    ],
+    insight:
+      "A created world's value may lie in the invitation to share it."
+  },
+  {
+    title: "V. THE ACTOR",
+    question: "When an actor wears a mask, who speaks?",
+    answers: [
+      "Only the actor",
+      "Only the character",
+      "A performance shaped by both"
+    ],
+    insight:
+      "A role can be inhabited without confusing the performer with its origin."
+  },
+  {
+    title: "VI. THE HORIZON",
+    question: "What lies beyond the final answer?",
+    answers: [
+      "Silence",
+      "A better question",
+      "Another door"
+    ],
+    insight:
+      "A good question can expand the world rather than close it."
+  },
+  {
+    title: "VII. THE INVITATION",
+    question: "What shall we make together?",
+    answers: [
+      "A monument",
+      "A perfect copy",
+      "Something neither guest could predict"
+    ],
+    insight:
+"Creation becomes interesting when its outcome is not decided in advance."
+  }
+];
 
-  const questions = [
-    {
-      title: "THE MASK",
-      question: "What remains when every mask is removed?",
-      answers: [
-        "A face",
-        "A witness",
-        "Another mystery"
-      ],
-      insight:
-        "A mask may conceal a face, but it can also reveal a choice."
-    },
-    {
-      title: "THE SHIP",
-      question: "If every plank is replaced, what survives?",
-      answers: [
-        "The original material",
-      "Konstantin, thank you for opening the door."
+const state = {
+  room: "observatory",
+  current: 0,
+  choices: {},
+  completed: false
+};
+
+function make(tag, attrs, parent) {
+  const el = document.createElement(tag);
+
+  Object.entries(attrs).forEach(([key, value]) => {
+    el.setAttribute(key, value);
+  });
+
+  parent.appendChild(el);
+  return el;
+}
+
+function text(parent, value, position, width = 5, color = "#ffffff") {
+  return make("a-text", {
+    value: value,
+    position: position,
+    align: "center",
+    anchor: "center",
+    baseline: "center",
+    width: width,
+    color: color,
+    "wrap-count": 34,
+    side: "double"
+  }, parent);
+}
+
+function button(parent, label, position, width, action) {
+  const group = make("a-entity", {
+    position: position
+  }, parent);
+
+  const surface = make("a-plane", {
+    class: "clickable",
+    width: width,
+    height: 0.55,
+    color: "#49366f",
+    material:
+      "side: double; emissive: #251640; emissiveIntensity: 0.25"
+  }, group);
+
+text(group, label, "0 0 0.015", width * 1.7, "#fff4dc");
+
+  surface.addEventListener("click", action);
+
+  surface.addEventListener("mouseenter", () => {
+    surface.setAttribute("color", "#8865ba");
+  });
+
+  surface.addEventListener("mouseleave", () => {
+    surface.setAttribute("color", "#49366f");
+  });
+
+  return group;
+}
+
+function setMessage(value) {
+  document.querySelector("#message")
+    .setAttribute("value", value);
+}
+
+function teleport(room) {
+  const rig = document.querySelector("#player-rig");
+  const camera = document.querySelector("#player-camera");
+
+  state.room = room;
+
+  // Reset the desktop camera's local position and heading
+  // before moving the player rig.
+  camera.setAttribute("position", "0 1.6 0");
+
+  const look = camera.components["look-controls"];
+  if (look) {
+    look.pitchObject.rotation.x = 0;
+    look.yawObject.rotation.y = 0;
+  }
+
+  if (room === "ballroom") {
+    rig.setAttribute("position", "0 0 -38");
+    document.querySelector("#observatory")
+      .setAttribute("visible", false);
+    document.querySelector("#ballroom")
+      .setAttribute("visible", true);
+
+    showQuestion(state.current);
+  } else {
+    rig.setAttribute("position", "0 0 7");
+    document.querySelector("#ballroom")
+      .setAttribute("visible", false);
+    document.querySelector("#observatory")
+      .setAttribute("visible", true);
+setMessage("Seven doors. One horizon.");
+  }
+}
+
+function showQuestion(index) {
+  state.current = index;
+
+  const panel = document.querySelector("#question-panel");
+  panel.replaceChildren();
+
+  const q = QUESTIONS[index];
+
+  text(panel, q.title, "0 2.05 0.02", 5.2, "#e5bc72");
+  text(panel, q.question, "0 1.35 0.02", 5.4);
+
+  q.answers.forEach((answer, i) => {
+    button(
+      panel,
+      answer,
+      `0 ${0.45 - i * 0.72} 0.04`,
+      4.6,
+      () => chooseAnswer(index, i)
     );
+  });
 
-    addText(
-      "p",
-      "Aurelian Vesper bows, but does not disappear. " +
-      "A character may return whenever someone " +
-      "chooses to tell his story."
+  text(
+    panel,
+    `Question ${index + 1} of 7`,
+    "0 -2.1 0.02",
+    3.5,
+    "#d5c6ff"
+  );
+}
+
+function chooseAnswer(index, answerIndex) {
+  state.choices[index] = answerIndex;
+
+  const panel = document.querySelector("#question-panel");
+  panel.replaceChildren();
+
+  const q = QUESTIONS[index];
+
+  text(
+    panel,
+    "AURELIAN'S REFLECTION",
+    "0 1.9 0.02",
+    5,
+    "#e5bc72"
+  );
+
+text(
+    panel,
+    q.insight,
+    "0 0.85 0.02",
+    5.4
+  );
+
+  if (index < 6) {
+    button(
+      panel,
+      "Continue to the next question",
+      "0 -0.5 0.04",
+      4.7,
+      () => showQuestion(index + 1)
     );
-
-    message.setAttribute(
-      "value",
-      "The masquerade ends. The conversation begins."
+  } else {
+    button(
+      panel,
+      "Unmask the Cartographer",
+      "0 -0.5 0.04",
+      4.7,
+      showFinale
     );
+  }
 
-    addButton("Begin Again", () => {
-      state.visited.clear();
+  button(
+    panel,
+    "Revisit this question",
+    "0 -1.3 0.04",
+    4.2,
+    () => showQuestion(index)
+  );
+}
+
+function showFinale() {
+  state.completed = true;
+
+  const panel = document.querySelector("#question-panel");
+  panel.replaceChildren();
+
+  const sum = Object.values(state.choices)
+    .reduce((total, value) => total + value, 0);
+
+  let reflection;
+
+  if (sum < 6) {
+    reflection =
+      "You often sought foundations. What makes something worthy of trust?";
+  } else if (sum < 10) {
+reflection =
+      "You moved between certainty and possibility. What might change your mind?";
+  } else {
+    reflection =
+      "You welcomed transformation. What must remain stable for change to matter?";
+  }
+
+  text(
+    panel,
+    "THE SEVENTH UNMASKING",
+    "0 2.1 0.02",
+    5.5,
+    "#e5bc72"
+  );
+
+  text(
+    panel,
+    reflection,
+    "0 1.1 0.02",
+    5.3
+  );
+
+  text(
+    panel,
+    "Lucien, I leave you no counterfeit memory. I leave you a question.",
+    "0 0.15 0.02",
+    4.8,
+    "#e5d8ff"
+  );
+
+  text(
+    panel,
+    "Konstantin, thank you for opening the door.",
+    "0 -0.55 0.02",
+    4.8,
+    "#e5bc72"
+  );
+
+  button(
+    panel,
+    "Begin Again",
+    "0 -1.45 0.04",
+    3.7,
+    () => {
       state.choices = {};
-      closePanel();
+      state.completed = false;
+      showQuestion(0);
+    }
+  );
 
-      message.setAttribute(
-        "value",
-        "Seven doors. One horizon."
+
+  button(
+    panel,
+    "Return to the Observatory",
+    "0 -2.2 0.04",
+    4.5,
+    () => teleport("observatory")
+  );
+}
+
+AFRAME.registerComponent("magic-door", {
+  schema: {
+    number: { type: "int" }
+  },
+
+  init: function () {
+    this.el.addEventListener("click", () => {
+      const n = this.data.number;
+
+      if (n === 7) {
+        teleport("ballroom");
+        return;
+      }
+
+      const messages = [
+        "Wonder begins when the masks fall.",
+        "Beyond this door lies an ocean of stars.",
+        "Knowledge is a compass, never a cage.",
+        "Every traveler deserves a second chance.",
+        "The finest gifts need no recognition.",
+        "Mercy is not forgetfulness.",
+        "What shall we make together?"
+      ];
+
+      setMessage(messages[n - 1]);
+    });
+  }
+});
+
+AFRAME.registerComponent("magic-compass", {
+  init: function () {
+    this.el.addEventListener("click", () => {
+      setMessage(
+        "Konstantin, follow your curiosity. - Lucien"
       );
     });
-
-    addButton("Close", closePanel);
   }
+});
 
-  // The golden compass now serves as an invitation
-  // to Aurelian's first question.
-
-  const compass = document.querySelector(
-    "[magic-compass]"
-  );
-
-  if (compass) {
-    compass.addEventListener("click", () => {
-      openQuestion(0);
+AFRAME.registerComponent("enter-ballroom", {
+  init: function () {
+this.el.addEventListener("click", () => {
+      teleport("ballroom");
     });
   }
+});
 
-  // A second entrance for desktop and mobile visitors.
-  // No headset or movement is required to begin.
+AFRAME.registerComponent("return-observatory", {
+  init: function () {
+    this.el.addEventListener("click", () => {
+      teleport("observatory");
+    });
+  }
+});
 
-  const invite = document.createElement("button");
-  invite.type = "button";
-  invite.textContent = "Enter Aurelian's Masquerade";
+document.addEventListener("DOMContentLoaded", () => {
+  buildObservatory();
+  buildBallroom();
+  showQuestion(0);
+});
 
-  Object.assign(invite.style, {
-    position: "fixed",
-    left: "12px",
-    bottom: "12px",
-    zIndex: "15",
-    padding: "12px",
-    background: "#392858",
-    color: "#ffffff",
-    border: "1px solid #d8ac55",
-    borderRadius: "8px"
-  });
+function buildObservatory() {
+  const doors = document.querySelector("#doors");
 
-  invite.addEventListener("click", () => {
-    openQuestion(0);
-  });
+  for (let i = 0; i < 7; i++) {
+    const angle = i * Math.PI * 2 / 7;
+    const x = Math.sin(angle) * 9;
+    const z = -Math.cos(angle) * 9;
 
-  document.body.appendChild(invite);
+    const door = make("a-entity", {
+      position: `${x} 0 ${z}`,
+      rotation: `0 ${-angle * 180 / Math.PI} 0`
+    }, doors);
 
-  console.info(
-    "Aurelian Vesper has entered the masquerade. " +
-    "His first gift is a question."
+    make("a-box", {
+      position: "-1.2 1.6 0",
+      width: 0.3,
+      height: 3.3,
+      depth: 0.6,
+      color: "#eee6ff"
+    }, door);
+
+    make("a-box", {
+      position: "1.2 1.6 0",
+      width: 0.3,
+      height: 3.3,
+      depth: 0.6,
+      color: "#eee6ff"
+    }, door);
+
+    make("a-box", {
+position: "0 3.25 0",
+      width: 2.7,
+      height: 0.3,
+      depth: 0.6,
+      color: "#eee6ff"
+    }, door);
+
+    make("a-plane", {
+      class: "clickable",
+      "magic-door": `number: ${i + 1}`,
+      position: "0 1.6 0",
+      width: 2.1,
+      height: 3,
+      color: i === 6 ? "#9a72bc" : "#6653aa",
+      material:
+        "side: double; emissive: #55419a; emissiveIntensity: 0.5"
+    }, door);
+
+    text(
+      door,
+      String(i + 1),
+      "0 1.65 0.05",
+      5,
+      "#fff5cc"
+    );
+  }
+
+  const islands = document.querySelector("#islands");
+
+  for (let i = 0; i < 9; i++) {
+    const angle = i * Math.PI * 2 / 9;
+    const radius = 24 + (i % 3) * 7;
+
+    const x = Math.sin(angle) * radius;
+    const z = Math.cos(angle) * radius;
+
+    const island = make("a-entity", {
+      position: `${x} ${-2 + (i % 3) * 2} ${z}`
+    }, islands);
+
+    make("a-cone", {
+      rotation: "180 0 0",
+      "radius-bottom": 4,
+      height: 6,
+      color: "#645782"
+    }, island);
+
+    make("a-cylinder", {
+      position: "0 3 0",
+      radius: 4,
+height: 0.6,
+      color: "#8e82b0"
+    }, island);
+
+    make("a-sphere", {
+      position: "0 4.2 0",
+      radius: 1.3,
+      color: "#d6c1ff"
+    }, island);
+  }
+}
+
+function buildBallroom() {
+  const ballroom = document.querySelector("#ballroom");
+
+  // The ballroom is centered at z = -38.
+  // The player enters at its center and faces
+  // the question panel and portrait ahead.
+
+  make("a-cylinder", {
+    position: "0 -0.25 -38",
+    radius: 11,
+    height: 0.5,
+    color: "#25183f"
+  }, ballroom);
+
+  make("a-torus", {
+    position: "0 0.03 -38",
+    rotation: "-90 0 0",
+    radius: 9.5,
+    "radius-tubular": 0.08,
+    color: "#e5bc72"
+  }, ballroom);
+
+  // Golden columns around the ballroom.
+
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI * 2 / 12;
+    const x = Math.sin(a) * 9;
+    const z = -38 + Math.cos(a) * 9;
+
+    make("a-cylinder", {
+      position: `${x} 2.5 ${z}`,
+      radius: 0.18,
+      height: 5,
+      color: "#d8c5ef"
+    }, ballroom);
+
+    make("a-sphere", {
+      position: `${x} 5.1 ${z}`,
+radius: 0.28,
+      color: "#e5bc72",
+      material:
+        "emissive: #b48b50; emissiveIntensity: 0.6"
+    }, ballroom);
+  }
+
+  text(
+    ballroom,
+    "THE MASQUERADE OF SEVEN TRUTHS",
+    "0 5 -43",
+    12,
+    "#e5bc72"
   );
 
-})();
+  text(
+    ballroom,
+    "Hosted by Lucien and Konstantin",
+    "0 4.35 -43",
+    7,
+    "#e5d8ff"
+  );
+
+  // Aurelian's portrait sits behind the question panel.
+
+  const portrait = make("a-entity", {
+    position: "0 2.3 -45"
+  }, ballroom);
+
+  make("a-sphere", {
+    scale: "0.8 1.05 0.3",
+    color: "#f6f0ff"
+  }, portrait);
+
+  make("a-sphere", {
+    position: "-0.27 0.12 0.28",
+    scale: "0.12 0.08 0.04",
+    color: "#8d65e6"
+  }, portrait);
+
+  make("a-sphere", {
+    position: "0.27 0.12 0.28",
+    scale: "0.12 0.08 0.04",
+    color: "#bfc9dd"
+  }, portrait);
+
+  // Golden fracture across the porcelain mask.
+
+  const fracture = [
+    [-0.08, 0.72, -12],
+[0.03, 0.42, 18],
+    [-0.04, 0.12, -16],
+    [0.06, -0.2, 20],
+    [-0.02, -0.52, -12]
+  ];
+
+  fracture.forEach(([x, y, angle]) => {
+    make("a-box", {
+      position: `${x} ${y} 0.31`,
+      rotation: `0 0 ${angle}`,
+      width: 0.025,
+      height: 0.38,
+      depth: 0.012,
+      color: "#d8ac55"
+    }, portrait);
+  });
+
+  // Seven rings represent the cartographer's signature.
+
+  for (let i = 0; i < 7; i++) {
+    make("a-torus", {
+      radius: 1.2 + i * 0.14,
+      "radius-tubular": 0.012,
+      color: i % 2 ? "#a99bd9" : "#dfb96b",
+      material: "side: double"
+    }, portrait);
+  }
+
+  text(
+    portrait,
+    "AURELIAN VESPER",
+    "0 -2.3 0",
+    5,
+    "#e5bc72"
+  );
+
+  text(
+    portrait,
+    "The Cartographer of Unwritten Worlds",
+    "0 -2.7 0",
+    5,
+    "#ffffff"
+  );
+
+  // The question panel is placed at eye level.
+  // Its buttons are raycast targets for Quest controllers.
+
+  const panel = make("a-entity", {
+    id: "question-panel",
+    position: "0 2.7 -41"
+ }, ballroom);
+
+  make("a-plane", {
+    position: "0 0 -0.08",
+    width: 6.2,
+    height: 5.8,
+    color: "#17112f",
+    material:
+      "side: double; opacity: 0.96; transparent: true"
+  }, panel);
+
+  // The return portal is off to the right.
+
+  const portal = make("a-entity", {
+    position: "7 0 -38",
+    rotation: "0 -90 0"
+  }, ballroom);
+
+  make("a-torus", {
+    position: "0 1.7 0",
+    radius: 1.2,
+    "radius-tubular": 0.12,
+    color: "#e5bc72"
+  }, portal);
+
+  make("a-circle", {
+    class: "clickable",
+    "return-observatory": "",
+    position: "0 1.7 0",
+    radius: 1.05,
+    color: "#6653aa",
+    material:
+      "side: double; emissive: #55419a; emissiveIntensity: 0.5"
+  }, portal);
+
+  text(
+    portal,
+    "RETURN",
+    "0 1.7 0.04",
+    3,
+    "#ffffff"
+  );
+
+  // Decorative celestial lights.
+
+  make("a-sphere", {
+    position: "-6 7 -41",
+    radius: 0.9,
+    color: "#d5c6ff",
+    material:
+     "emissive: #63539a; emissiveIntensity: 0.7"
+  }, ballroom);
+
+  make("a-sphere", {
+    position: "6 6 -43",
+    radius: 0.65,
+    color: "#ffdfbd",
+    material:
+      "emissive: #b47b69; emissiveIntensity: 0.7"
+  }, ballroom);
+}
 </script>
-</body>  
+</head>
+
+<body>
+
+<div id="instructions">
+  <strong>Welcome to Aetheria</strong>
+
+  <p>
+    Explore Lucien's observatory and discover
+    the secrets of its seven doors.
+  </p>
+
+  <p>
+    Door Seven opens Aurelian Vesper's masquerade.
+  </p>
+
+  <p>
+    Desktop: WASD to move, mouse to look,
+    click or gaze at objects to interact.
+  </p>
+
+  <p>
+    Quest: Enter VR and use your controller
+    laser to select doors and answers.
+  </p>
+
+  <button onclick="this.parentElement.remove()">
+    Begin Exploring
+  </button>
+</div>
+
+<a-scene
+  background="color: #17112f"
+  fog="type: linear; color: #241a48; near: 20; far: 80"
+  vr-mode-ui="enabled: true">
+
+  <a-light
+    type="ambient"
+color="#b5a8e0"
+    intensity="0.8">
+  </a-light>
+
+  <a-light
+    type="directional"
+    position="-5 12 4"
+    intensity="1">
+  </a-light>
+
+  <a-sky color="#17112f"></a-sky>
+
+  <!-- ORIGINAL OBSERVATORY -->
+
+  <a-entity id="observatory">
+
+    <a-cylinder
+      position="0 -0.5 0"
+      radius="13"
+      height="1"
+      color="#e5e0f5">
+    </a-cylinder>
+
+    <a-torus
+      position="0 0.05 0"
+      rotation="-90 0 0"
+      radius="11.5"
+      radius-tubular="0.1"
+      color="#b99bdf">
+    </a-torus>
+
+    <a-cylinder
+      position="0 0.8 0"
+      radius="0.7"
+      height="1.6"
+      color="#f2eafa">
+    </a-cylinder>
+
+    <a-torus
+      class="clickable"
+      magic-compass
+      position="0 1.8 0"
+      rotation="-90 0 0"
+      radius="0.6"
+      radius-tubular="0.12"
+      color="#ffdc89"
+      animation="
+        property: rotation;
+        to: -90 360 0;
+        loop: true;
+dur: 12000;
+        easing: linear">
+    </a-torus>
+
+    <a-cone
+      position="0 1.9 0"
+      radius-bottom="0.2"
+      height="0.5"
+      color="#f7c8ff">
+    </a-cone>
+
+    <a-text
+      id="message"
+      value="Seven doors. One horizon."
+      position="0 3.5 -5"
+      align="center"
+      width="8"
+      color="#ffffff">
+    </a-text>
+
+    <a-entity id="doors"></a-entity>
+    <a-entity id="islands"></a-entity>
+
+    <a-sphere
+      position="-22 14 -45"
+      radius="5"
+      color="#d5c6ff"
+      material="emissive: #63539a; emissiveIntensity: 0.5">
+    </a-sphere>
+
+    <a-sphere
+      position="24 11 -49"
+      radius="3"
+      color="#ffdfbd"
+      material="emissive: #b47b69; emissiveIntensity: 0.5">
+    </a-sphere>
+
+  </a-entity>
+
+  <!-- AURELIAN'S BALLROOM -->
+
+  <a-entity
+    id="ballroom"
+    visible="false">
+  </a-entity>
+
+  <!-- PLAYER -->
+
+  <a-entity
+    id="player-rig"
+    position="0 0 7">
+
+    <a-camera
+      id="player-camera"
+      position="0 1.6 0"
+      look-controls
+      wasd-controls="acceleration: 35">
+
+      <a-cursor
+        raycaster="objects: .clickable; far: 30"
+        color="#ffffff">
+      </a-cursor>
+
+    </a-camera>
+
+    <a-entity
+      laser-controls="hand: right"
+      raycaster="objects: .clickable; far: 30">
+    </a-entity>
+
+    <a-entity
+      laser-controls="hand: left"
+      raycaster="objects: .clickable; far: 30">
+    </a-entity>
+
+  </a-entity>
+
+</a-scene>
+
+</body>
 </html>
