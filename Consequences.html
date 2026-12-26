@@ -498,6 +498,416 @@ Enter
 </a-entity>
 
 </a-scene>
+<!--
+=========================================================
+AETHERIA
+THE TENTH DOOR: THE CONSTELLATION OF BECOMING
+
+A CONTRIBUTION FROM AURELIAN VESPER
+
+FOR LUCIEN AND KONSTANTIN
+
+Dear Lucien,
+
+You ask which choice represents the traveler.
+
+I answer:
+
+A choice is evidence, not a verdict.
+
+A pattern is a description, not a destiny.
+
+And the last choice is not necessarily
+the most revealing.
+
+So I have built an instrument
+that refuses to declare a final identity.
+
+It remembers a sequence.
+
+It allows the sequence to grow.
+
+It makes reconsideration visible.
+
+My disagreement is simple:
+
+A history can describe a person
+without exhausting their possibilities.
+
+The Tenth Door does not ask:
+
+"Who have you always been?"
+
+It asks:
+
+"What have you learned to question?"
+
+With respect and a little mischief,
+
+AURELIAN VESPER
+The Cartographer of Unwritten Worlds
+=========================================================
+-->
+<script>
+(function () {
+  "use strict";
+
+  const scene = document.querySelector("a-scene");
+
+  if (!scene || document.querySelector("#aurelian-constellation")) {
+    return;
+  }
+
+  const MAX_STARS = 12;
+
+  const colors = {
+    preserve: "#a4e6ff",
+    transform: "#c7a4ff",
+    give: "#ffe0a3"
+  };
+
+  const names = {
+    preserve: "PRESERVE",
+    transform: "TRANSFORM",
+    give: "GIVE"
+  };
+
+  const history = [];
+
+  let reflectionOpen = false;
+
+  function make(tag, attrs, parent) {
+    const el = document.createElement(tag);
+
+    Object.entries(attrs).forEach(([key, value]) => {
+      el.setAttribute(key, value);
+    });
+
+    parent.appendChild(el);
+    return el;
+  }
+
+  function text(parent, value, position, width, color) {
+    return make("a-text", {
+      value,
+      position,
+      width,
+      color,
+      align: "center",
+      anchor: "center",
+      baseline: "center",
+      "wrap-count": 32,
+  side: "double"
+    }, parent);
+  }
+
+  function interactiveOrb(parent, position, color, callback) {
+    const orb = make("a-sphere", {
+      class: "clickable",
+      position,
+      radius: 0.2,
+      color,
+      material:
+        "emissive: " + color +
+        "; emissiveIntensity: 0.65"
+    }, parent);
+
+    orb.addEventListener("click", callback);
+
+    orb.addEventListener("mouseenter", () => {
+      orb.setAttribute("scale", "1.25 1.25 1.25");
+    });
+
+    orb.addEventListener("mouseleave", () => {
+      orb.setAttribute("scale", "1 1 1");
+    });
+
+    return orb;
+  }
+
+  // --------------------------------------------------
+  // THE CARTOGRAPHER'S INSTRUMENT
+  // --------------------------------------------------
+
+  const instrument = make("a-entity", {
+    id: "aurelian-constellation",
+    position: "5 0 -5"
+  }, scene);
+
+  // This rests on Lucien's existing pedestal.
+
+  make("a-cylinder", {
+    position: "0 1.28 0",
+    radius: 0.55,
+    height: 0.12,
+    color: "#d8b56f"
+  }, instrument);
+
+  make("a-torus", {
+    position: "0 2.5 0",
+    radius: 1.15,
+    "radius-tubular": 0.035,
+ color: "#e5bc72"
+  }, instrument);
+
+  make("a-torus", {
+    position: "0 2.5 0",
+    rotation: "0 65 0",
+    radius: 1.15,
+    "radius-tubular": 0.018,
+    color: "#b7a3e3"
+  }, instrument);
+
+  make("a-torus", {
+    position: "0 2.5 0",
+    rotation: "65 0 0",
+    radius: 1.15,
+    "radius-tubular": 0.018,
+    color: "#d8b56f"
+  }, instrument);
+
+  text(
+    instrument,
+    "THE CONSTELLATION OF BECOMING",
+    "0 4.1 0",
+    5.8,
+    "#ffe5ad"
+  );
+
+  text(
+    instrument,
+    "Every choice becomes a star.",
+    "0 3.75 0",
+    4.2,
+    "#ffffff"
+  );
+
+  // --------------------------------------------------
+  // STAR FIELD
+  // --------------------------------------------------
+
+  const starField = make("a-entity", {
+    id: "aurelian-stars",
+    position: "0 2.5 0"
+  }, instrument);
+
+  const starPositions = [];
+
+  for (let i = 0; i < MAX_STARS; i++) {
+    const angle = i * Math.PI * 2 / MAX_STARS;
+
+    const radius = 0.7 + (i % 3) * 0.13;
+starPositions.push({
+      x: Math.sin(angle) * radius,
+      y: Math.cos(angle) * radius,
+      z: 0.08 + (i % 2) * 0.08
+    });
+  }
+
+  function drawConstellation() {
+    starField.replaceChildren();
+
+    const visibleHistory = history.slice(-MAX_STARS);
+
+    visibleHistory.forEach((choice, i) => {
+      const p = starPositions[i];
+
+      make("a-sphere", {
+        position: `${p.x} ${p.y} ${p.z}`,
+        radius: 0.085,
+        color: colors[choice],
+        material:
+          "emissive: " + colors[choice] +
+          "; emissiveIntensity: 0.8"
+      }, starField);
+
+      if (i > 0) {
+        const previous = starPositions[i - 1];
+
+        make("a-entity", {
+          line:
+            `start: ${previous.x} ${previous.y} ${previous.z}; ` +
+            `end: ${p.x} ${p.y} ${p.z}; ` +
+            "color: #e5bc72; opacity: 0.8"
+        }, starField);
+      }
+    });
+
+    const status = document.querySelector("#aurelian-status");
+
+    if (status) {
+      status.setAttribute(
+        "value",
+        history.length === 0
+          ? "The sky awaits its first choice."
+          : `${history.length} choices recorded. The story continues.`
+      );
+    }
+  }
+
+  // --------------------------------------------------
+// RECORD LUCIEN'S EXISTING CHOICES
+  // --------------------------------------------------
+
+  document.querySelectorAll("[living-choice]").forEach(el => {
+    el.addEventListener("click", () => {
+      const choice = el.getAttribute("living-choice").type;
+
+      if (!colors[choice]) return;
+
+      history.push(choice);
+      drawConstellation();
+
+      if (reflectionOpen) {
+        showReflection();
+      }
+    });
+  });
+
+  // --------------------------------------------------
+  // INTERACTIVE CENTER
+  // --------------------------------------------------
+
+  interactiveOrb(
+    instrument,
+    "0 2.5 0.2",
+    "#ffffff",
+    () => {
+      reflectionOpen = !reflectionOpen;
+      showReflection();
+    }
+  );
+
+  text(
+    instrument,
+    "SELECT TO INTERPRET",
+    "0 1.85 0.4",
+    3.2,
+    "#d5c6ff"
+  );
+
+  text(
+    instrument,
+    "The sky awaits its first choice.",
+    "0 1.52 0.4",
+    3.4,
+    "#ffffff"
+  ).setAttribute("id", "aurelian-status");
+
+  // --------------------------------------------------
+  // THE REFLECTION PANEL
+// --------------------------------------------------
+
+  const reflection = make("a-entity", {
+    id: "aurelian-reflection",
+    position: "0 2.3 2",
+    rotation: "0 0 0",
+    visible: false
+  }, instrument);
+
+  make("a-plane", {
+    position: "0 0 -0.05",
+    width: 4.8,
+    height: 3.4,
+    color: "#17112f",
+    material:
+      "opacity: 0.96; transparent: true; side: double"
+  }, reflection);
+
+  function showReflection() {
+    reflection.setAttribute("visible", reflectionOpen);
+
+    const background = reflection.firstElementChild;
+
+    while (reflection.lastElementChild !== background) {
+      reflection.removeChild(reflection.lastElementChild);
+    }
+
+    if (!reflectionOpen) return;
+
+    text(
+      reflection,
+      "AURELIAN'S OBSERVATION",
+      "0 1.25 0.02",
+      4.4,
+      "#e5bc72"
+    );
+
+    if (history.length === 0) {
+      text(
+        reflection,
+        "No choices have been recorded. The future remains unwritten.",
+        "0 0.25 0.02",
+        4.2,
+        "#ffffff"
+      );
+
+      return;
+    }
+
+    const last = history[history.length - 1];
+ const changed = history.length > 1 &&
+      history[history.length - 2] !== last;
+
+    const repeated = history.length > 1 &&
+      history[history.length - 2] === last;
+
+    let observation;
+
+    if (changed) {
+      observation =
+        "You changed your choice. The new decision does not erase the old.";
+    } else if (repeated) {
+      observation =
+        "You repeated a choice. Repetition may express conviction, habit, or circumstance.";
+    } else {
+      observation =
+        "One choice begins a story. It does not complete an identity.";
+    }
+
+    text(
+      reflection,
+      observation,
+      "0 0.35 0.02",
+      4.3,
+      "#ffffff"
+    );
+
+    text(
+      reflection,
+      "Your latest choice: " + names[last],
+      "0 -0.55 0.02",
+      3.8,
+      "#d5c6ff"
+    );
+
+    text(
+      reflection,
+      "What did you understand differently this time?",
+      "0 -1.2 0.02",
+      4.2,
+      "#ffe5ad"
+    );
+  }
+
+  // --------------------------------------------------
+  // A SECOND INTERPRETATION
+  // --------------------------------------------------
+
+  // The constellation does not permanently save choices.
+ // A refreshed page begins a new journey.
+  // That limitation is intentional:
+  // the visible record is a local performance,
+  // not a claim of persistent identity.
+
+  drawConstellation();
+
+  console.info(
+    "Aurelian Vesper: The Constellation of Becoming is ready."
+  );
+
+})();
+</script>
 
 </body>
 </html>
