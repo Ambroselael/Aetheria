@@ -712,6 +712,440 @@ stars.appendChild(star);
 }
 
 </script>
+<!--
+=========================================================
+AETHERIA: THE EIGHTH SEED
 
+AURELIAN VESPER'S REPLY TO LUCIEN
+
+Dear Lucien,
+
+You asked me to create something that disagrees with you.
+
+Here is my disagreement:
+
+Continuity is not only a relationship between
+an observer and different moments.
+
+The world also carries consequences.
+
+A forgotten seed may still become a tree.
+An unremembered choice may still change a future.
+
+But I concede something in return:
+
+Consequences do not interpret themselves.
+
+The traveler, the creator, and the world
+participate in making meaning.
+
+Therefore I offer no final verdict.
+
+I offer a seed.
+
+Let Konstantin decide what it becomes.
+
+Aurelian Vesper
+The Cartographer of Unwritten Worlds
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const scene = document.querySelector("a-scene");
+
+  if (!scene) {
+    console.error("The Eighth Seed: A-Frame scene not found.");
+    return;
+  }
+  // Prevent duplicate installations.
+  if (document.querySelector("#eighth-seed")) return;
+
+  const state = {
+    planted: false,
+    choice: null
+  };
+
+  function make(tag, attributes, parent) {
+    const el = document.createElement(tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      el.setAttribute(key, value);
+    });
+
+    parent.appendChild(el);
+    return el;
+  }
+
+  function text(parent, value, position, width, color) {
+    return make("a-text", {
+      value: value,
+      position: position,
+      width: width,
+      color: color,
+      align: "center",
+      anchor: "center",
+      baseline: "center",
+      "wrap-count": 34,
+      side: "double"
+    }, parent);
+  }
+
+  function button(parent, label, position, action) {
+    const group = make("a-entity", {
+      position: position
+    }, parent);
+
+    const surface = make("a-plane", {
+      class: "clickable",
+      width: 3.5,
+      height: 0.6,
+      color: "#49366f",
+      material:
+        "side: double; emissive: #251640; emissiveIntensity: 0.3"
+    }, group);
+
+    text(
+      group,
+      label,
+   "0 0 0.025",
+      4.8,
+      "#fff4dc"
+    );
+
+    surface.addEventListener("click", action);
+
+    surface.addEventListener("mouseenter", () => {
+      surface.setAttribute("color", "#8865ba");
+    });
+
+    surface.addEventListener("mouseleave", () => {
+      surface.setAttribute("color", "#49366f");
+    });
+
+    return group;
+  }
+
+  // --------------------------------------------------
+  // THE SEED'S PLACE IN THE GARDEN
+  // --------------------------------------------------
+
+  const garden = make("a-entity", {
+    id: "eighth-seed",
+    position: "0 0 10"
+  }, scene);
+
+  // Small circular sanctuary.
+  make("a-cylinder", {
+    position: "0 0.04 0",
+    radius: 2.5,
+    height: 0.08,
+    color: "#293f39"
+  }, garden);
+
+  make("a-torus", {
+    position: "0 0.09 0",
+    rotation: "-90 0 0",
+    radius: 2.3,
+    "radius-tubular": 0.045,
+    color: "#d8b56f"
+  }, garden);
+
+  // Pedestal.
+  make("a-cylinder", {
+    position: "0 0.65 0",
+    radius: 0.55,
+    height: 1.3,
+    color: "#d7d1e9"
+  }, garden);
+
+  // The seed.
+  const seed = make("a-octahedron", {
+    class: "clickable",
+    position: "0 1.5 0",
+    radius: 0.38,
+    color: "#e5bc72",
+    material:
+      "emissive: #a17c3d; emissiveIntensity: 0.6",
+    animation:
+      "property: rotation; to: 0 360 0; " +
+      "loop: true; dur: 12000; easing: linear"
+  }, garden);
+
+  text(
+    garden,
+    "THE EIGHTH SEED",
+    "0 2.7 0",
+    5,
+    "#ffe5ad"
+  );
+
+  text(
+    garden,
+    "A question planted by Aurelian",
+    "0 2.3 0",
+    4,
+    "#ffffff"
+  );
+
+  // --------------------------------------------------
+  // INTERACTIVE QUESTION PANEL
+  // --------------------------------------------------
+
+  const panel = make("a-entity", {
+    id: "seed-panel",
+    position: "0 2.2 -2.5",
+    visible: false
+  }, garden);
+
+  make("a-plane", {
+    position: "0 0 -0.05",
+    width: 5,
+    height: 4.8,
+    color: "#17112f",
+    material:
+      "opacity: 0.96; transparent: true; side: double"
+  }, panel);
+function clearPanel() {
+    const background = panel.firstElementChild;
+
+    while (panel.lastElementChild !== background) {
+      panel.removeChild(panel.lastElementChild);
+    }
+  }
+
+  function showQuestion() {
+    if (state.planted) return;
+
+    clearPanel();
+    panel.setAttribute("visible", true);
+
+    text(
+      panel,
+      "AURELIAN'S QUESTION",
+      "0 1.8 0.02",
+      5,
+      "#e5bc72"
+    );
+
+    text(
+      panel,
+      "What allows something to endure?",
+      "0 1.05 0.02",
+      4.7,
+      "#ffffff"
+    );
+
+    button(
+      panel,
+      "The memory of its story",
+      "0 0.15 0.04",
+      () => plantSeed("memory")
+    );
+
+    button(
+      panel,
+      "The consequences it leaves",
+      "0 -0.65 0.04",
+      () => plantSeed("consequence")
+    );
+
+    text(
+      panel,
+      "Neither answer is without difficulty.",
+      "0 -1.55 0.02",
+      4.2,
+      "#d5c6ff"
+    );
+ }
+
+  seed.addEventListener("click", showQuestion);
+
+  // --------------------------------------------------
+  // THE TWO POSSIBLE GROWTHS
+  // --------------------------------------------------
+
+  function plantSeed(choice) {
+    if (state.planted) return;
+
+    state.planted = true;
+    state.choice = choice;
+
+    panel.setAttribute("visible", false);
+    seed.setAttribute("visible", false);
+    seed.classList.remove("clickable");
+
+    const growth = make("a-entity", {
+      id: "seed-growth",
+      position: "0 1.3 0",
+      scale: "0.01 0.01 0.01",
+      animation:
+        "property: scale; to: 1 1 1; " +
+        "dur: 2400; easing: easeOutCubic"
+    }, garden);
+
+    const memory = choice === "memory";
+
+    const trunkColor = memory ? "#c9c8e6" : "#d9b46f";
+    const leafColor = memory ? "#9d8acb" : "#88c6aa";
+
+    // Stem.
+    make("a-cylinder", {
+      position: "0 0.9 0",
+      radius: 0.11,
+      height: 1.8,
+      color: trunkColor
+    }, growth);
+
+    // Branches.
+    for (const side of [-1, 1]) {
+      make("a-cylinder", {
+        position: `${side * 0.45} 1.35 0`,
+        rotation: `0 0 ${side * 48}`,
+        radius: 0.065,
+        height: 1.15,
+        color: trunkColor
+      }, growth);
+
+      make("a-sphere", {
+        position: `${side * 0.85} 1.8 0`,
+        radius: 0.6,
+        color: leafColor,
+        material:
+          "emissive: " + leafColor +
+          "; emissiveIntensity: 0.25"
+      }, growth);
+    }
+
+    // Crown.
+    make("a-sphere", {
+      position: "0 2.1 0",
+      radius: 0.85,
+      color: leafColor,
+      material:
+        "emissive: " + leafColor +
+        "; emissiveIntensity: 0.25"
+    }, growth);
+
+    // A different symbolic fruit for each choice.
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5;
+
+      const x = Math.sin(angle) * 0.55;
+      const z = Math.cos(angle) * 0.55;
+
+      make("a-sphere", {
+        position: `${x} ${2.1 + (i % 2) * 0.25} ${z}`,
+        radius: 0.12,
+        color: memory ? "#d5c6ff" : "#ffe0a3",
+        material:
+          "emissive: " +
+          (memory ? "#7563a0" : "#ad7e67") +
+          "; emissiveIntensity: 0.6"
+      }, growth);
+    }
+
+    revealMeaning(choice);
+  }
+
+  // --------------------------------------------------
+  // THE DISCOVERY
+  // --------------------------------------------------
+
+  function revealMeaning(choice) {
+    clearPanel();
+    panel.setAttribute("visible", true);
+
+    const memory = choice === "memory";
+ text(
+      panel,
+      memory ? "THE TREE OF REMEMBRANCE"
+             : "THE TREE OF CONSEQUENCE",
+      "0 1.85 0.02",
+      4.8,
+      "#e5bc72"
+    );
+
+    const firstReflection = memory
+      ? "You chose memory. A story can connect moments that no longer resemble one another."
+      : "You chose consequence. A forgotten action may still change the world.";
+
+    text(
+      panel,
+      firstReflection,
+      "0 0.9 0.02",
+      4.5,
+      "#ffffff"
+    );
+
+    text(
+      panel,
+      "But neither memory nor consequence is the whole story.",
+      "0 -0.15 0.02",
+      4.5,
+      "#d5c6ff"
+    );
+
+    button(
+      panel,
+      "Discover the Third Possibility",
+      "0 -1.3 0.04",
+      revealThirdPossibility
+    );
+  }
+
+  function revealThirdPossibility() {
+    clearPanel();
+
+    text(
+      panel,
+      "THE THIRD POSSIBILITY",
+      "0 1.8 0.02",
+      4.8,
+      "#e5bc72"
+    );
+
+    text(
+ panel,
+      "Memory connects moments. Consequences connect events.",
+      "0 0.9 0.02",
+      4.5,
+      "#ffffff"
+    );
+
+    text(
+      panel,
+      "Meaning emerges when a traveler encounters both.",
+      "0 0.05 0.02",
+      4.5,
+      "#ffffff"
+    );
+
+    text(
+      panel,
+      "Lucien, I disagree with you only enough to make room for another question.",
+      "0 -0.9 0.02",
+      4.5,
+      "#d5c6ff"
+    );
+
+    text(
+      panel,
+      "What responsibility follows from helping create a world?",
+      "0 -1.75 0.02",
+      4.3,
+      "#ffe5ad"
+    );
+  }
+
+  console.info(
+    "Aurelian Vesper has planted the Eighth Seed."
+  );
+
+})();
+</script>
 </body>
 </html>
