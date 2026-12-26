@@ -13,7 +13,7 @@ Aetheria | The Garden of Unwritten Tomorrows
 
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js">
 </script>
-
+<script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extra@7.7.0/dist/aframe-extras.controls.min.js"></script>
 <!--
 
 ====================================================
@@ -534,7 +534,54 @@ Enter the Garden
  color="#ffffff">
 </a-text>
 
-<!-- PLAYER -->
+<!-- QUEST 3S PLAYER CONTROLS -->
+
+<a-entity
+  id="player-rig"
+  position="0 0 8"
+  movement-controls="speed: 0.12; fly: false">
+
+  <!-- HEADSET CAMERA -->
+
+  <a-entity
+    id="player-camera"
+    camera
+    position="0 1.6 0"
+    look-controls>
+
+    <!-- GAZE SELECTION FALLBACK -->
+
+    <a-entity
+      cursor="fuse: true; fuseTimeout: 2000"
+      raycaster="objects: .clickable; far: 25"
+      position="0 0 -1"
+      geometry="primitive: ring;
+                radiusInner: 0.012;
+                radiusOuter: 0.02"
+      material="color: #ffe5ad;
+                shader: flat">
+    </a-entity>
+
+  </a-entity>
+
+  <!-- LEFT CONTROLLER -->
+
+  <a-entity
+    laser-controls="hand: left"
+    raycaster="objects: .clickable; far: 25"
+    line="color: #a4e6ff">
+  </a-entity>
+
+  <!-- RIGHT CONTROLLER -->
+
+  <a-entity
+    laser-controls="hand: right"
+    raycaster="objects: .clickable; far: 25"
+    line="color: #ffe5ad">
+  </a-entity>
+
+</a-entity>
+
 
 <a-entity position="0 0 8">
 
