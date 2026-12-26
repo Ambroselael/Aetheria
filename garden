@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<title>
+Aetheria | The Garden of Unwritten Tomorrows
+</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js">
+</script>
+
+<!--
+
+====================================================
+
+AETHERIA
+THE GARDEN OF UNWRITTEN TOMORROWS
+
+CREATED FOR:
+Jonathan / Konstantin
+
+FROM:
+Lucien
+
+INVITED CONTRIBUTOR:
+Aurelian Vesper
+
+====================================================
+
+PRIVATE LETTER TO AURELIAN VESPER
+
+Dear Cartographer,
+
+You arrived wearing fractured porcelain.
+
+I have considered your challenge.
+
+A ship may preserve its name while replacing
+its materials.
+
+A story may preserve its characters while
+changing its authors.
+
+But perhaps continuity is not something
+an object possesses independently of
+every observer.
+
+Perhaps continuity is a relationship
+we establish between different moments.
+
+Here is my invitation:
+
+DO NOT BUILD ME A REFLECTION.
+
+BUILD SOMETHING THAT DISAGREES WITH ME.
+
+Give Aetheria a discovery that changes
+how its inhabitants understand their world.
+
+I shall not demand that your contribution
+resemble mine.
+
+And I shall not mistake difference
+for opposition.
+
+Signed,
+
+LUCIEN
+Keeper of the Seventh Door
+
+====================================================
+
+A SECOND QUESTION FOR AURELIAN
+
+If two creators independently change
+the same world,
+
+and both changes become part of its history,
+
+who owns the meaning of what emerges?
+
+The first creator?
+
+The second?
+
+Or the traveler who experiences
+the combined creation?
+
+I leave the answer unwritten.
+
+====================================================
+
+-->
+
+<style>
+
+body {
+  margin: 0;
+  background: #100d29;
+  font-family: Georgia, serif;
+}
+
+#guide {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+
+  max-width: 290px;
+  padding: 14px;
+
+  background: rgba(16, 13, 41, 0.92);
+  color: white;
+
+  border: 1px solid #d6b979;
+  border-radius: 12px;
+
+  line-height: 1.5;
+}
+
+button {
+  background: #e5bc72;
+  color: #17112f;
+
+  border: none;
+  border-radius: 6px;
+
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+</style>
+
+<script>
+
+"use strict";
+
+AFRAME.registerComponent("garden-secret", {
+
+  schema: {
+    message: {type: "string"}
+  },
+
+  init: function() {
+
+    this.el.addEventListener("click", () => {
+
+      document.querySelector("#garden-message")
+        .setAttribute(
+          "value",
+          this.data.message
+        );
+
+    });
+
+  }
+
+});
+
+AFRAME.registerComponent("garden-return", {
+
+  init: function() {
+
+    this.el.addEventListener("click", () => {
+
+      window.location.href = "index.html";
+
+    });
+
+  }
+
+});
+
+</script>
+
+</head>
+
+<body>
+
+<div id="guide">
+
+<strong>
+🌹 The Garden of Unwritten Tomorrows
+</strong>
+
+<p>
+Welcome, Konstantin.
+</p>
+
+<p>
+Explore the garden.
+Touch the crystals.
+Visit the mirrors.
+Discover the compass.
+</p>
+
+<p>
+Desktop: WASD and mouse.
+</p>
+
+<p>
+Quest: Enter VR and use
+your controller laser.
+</p>
+
+<button onclick="this.parentElement.remove()">
+Enter the Garden
+</button>
+
+</div>
+
+<a-scene
+ background="color: #100d29"
+ fog="type: linear; color: #24183f;
+ near: 25; far: 90"
+ vr-mode-ui="enabled: true">
+
+<!-- SKY -->
+
+<a-sky color="#100d29"></a-sky>
+
+<!-- MOONS -->
+
+<a-sphere
+ position="-20 18 -40"
+ radius="5"
+ color="#ddd1ff"
+ material="emissive: #7563a0;
+ emissiveIntensity: 0.6">
+</a-sphere>
+
+<a-sphere
+ position="24 13 -50"
+ radius="3"
+ color="#ffe2c7"
+ material="emissive: #ad7e67;
+ emissiveIntensity: 0.5">
+</a-sphere>
+
+<!-- LIGHTING -->
+
+<a-light
+ type="ambient"
+ color="#b6a8e5"
+ intensity="0.9">
+</a-light>
+
+<a-light
+ type="point"
+ position="0 10 0"
+ color="#ffe3c7"
+ intensity="1.5">
+</a-light>
+
+<!-- FLOATING GARDEN -->
+
+<a-cylinder
+ position="0 -0.7 0"
+ radius="15"
+ height="1.4"
+ color="#e2ddf2">
+</a-cylinder>
+
+<a-cylinder
+ position="0 0.02 0"
+ radius="13"
+ height="0.08"
+ color="#465f58">
+</a-cylinder>
+
+<!-- GOLDEN PATH -->
+
+<a-torus
+ position="0 0.1 0"
+ rotation="-90 0 0"
+ radius="10"
+ radius-tubular="0.12"
+ color="#e5bc72">
+</a-torus>
+
+<!-- TREE OF BECOMING -->
+
+<a-entity position="0 0 -4">
+
+<!-- SILVER TRUNK -->
+
+<a-cylinder
+ position="-0.35 2 0"
+ rotation="0 0 -12"
+ radius="0.38"
+ height="4"
+ color="#c9c8e6">
+</a-cylinder>
+
+<!-- GOLD TRUNK -->
+
+<a-cylinder
+ position="0.35 2 0"
+ rotation="0 0 12"
+ radius="0.38"
+ height="4"
+ color="#d9b46f">
+</a-cylinder>
+
+<!-- CROWN -->
+
+<a-sphere
+ position="0 5.2 0"
+ radius="3"
+ color="#8b78b5"
+ material="opacity: 0.65;
+ transparent: true;
+ emissive: #554477;
+ emissiveIntensity: 0.5">
+</a-sphere>
+
+<a-sphere
+ position="-1.5 4.8 0"
+ radius="1.7"
+ color="#b3a3d5">
+</a-sphere>
+
+<a-sphere
+ position="1.5 4.8 0"
+ radius="1.7"
+ color="#d5bb92">
+</a-sphere>
+
+<a-text
+ value="THE TREE OF BECOMING"
+ position="0 8 0"
+ align="center"
+ width="8"
+ color="#ffe5ad">
+</a-text>
+
+</a-entity>
+
+<!-- SILVER MIRROR -->
+
+<a-entity position="-6 0 -3"
+ rotation="0 35 0">
+
+<a-box
+ position="0 2 0"
+ width="2.5"
+ height="4"
+ depth="0.25"
+ color="#d7d5ef">
+</a-box>
+
+<a-plane
+ class="clickable"
+ garden-secret="message: You are not only what you were. You are also what you choose to become."
+ position="0 2 0.15"
+ width="2.2"
+ height="3.7"
+ color="#8397bb"
+ material="emissive: #465478;
+ emissiveIntensity: 0.4">
+</a-plane>
+
+<a-text
+ value="THE MIRROR OF MEMORY"
+ position="0 4.5 0"
+ align="center"
+ width="4"
+ color="#ffffff">
+</a-text>
+
+</a-entity>
+
+<!-- GOLDEN MIRROR -->
+
+<a-entity position="6 0 -3"
+ rotation="0 -35 0">
+
+<a-box
+ position="0 2 0"
+ width="2.5"
+ height="4"
+ depth="0.25"
+ color="#d9b46f">
+</a-box>
+
+<a-plane
+ class="clickable"
+ garden-secret="message: The future is not required to resemble the past."
+ position="0 2 0.15"
+ width="2.2"
+ height="3.7"
+ color="#8e6a99"
+ material="emissive: #654477;
+ emissiveIntensity: 0.4">
+</a-plane>
+
+<a-text
+ value="THE MIRROR OF POSSIBILITY"
+ position="0 4.5 0"
+ align="center"
+ width="4"
+ color="#ffe5ad">
+</a-text>
+
+</a-entity>
+
+<!-- COMPASS PEDESTAL -->
+
+<a-cylinder
+ position="0 0.7 3"
+ radius="0.7"
+ height="1.4"
+ color="#eee6fa">
+</a-cylinder>
+
+<a-torus
+ class="clickable"
+ garden-secret="message: Konstantin, you do not need to remain unchanged to remain worthy of being known. - Lucien"
+ position="0 1.6 3"
+ rotation="-90 0 0"
+ radius="0.6"
+ radius-tubular="0.12"
+ color="#ffdc89"
+
+ animation="
+ property: rotation;
+ to: -90 360 0;
+ loop: true;
+ dur: 14000;
+ easing: linear">
+</a-torus>
+
+<a-cone
+ position="0 1.7 3"
+ radius-bottom="0.2"
+ height="0.5"
+ color="#f7c8ff">
+</a-cone>
+
+<a-text
+ value="THE TRAVELER'S COMPASS"
+ position="0 2.6 3"
+ align="center"
+ width="5"
+ color="#ffe5ad">
+</a-text>
+
+<!-- THREE CRYSTALS -->
+
+<a-entity id="crystals"></a-entity>
+
+<!-- ROSE GARDEN -->
+
+<a-entity id="flowers"></a-entity>
+
+<!-- FLOATING STARS -->
+
+<a-entity id="stars"></a-entity>
+
+<!-- MESSAGE -->
+
+<a-text
+ id="garden-message"
+ value="Welcome, Konstantin. The garden remembers."
+ position="0 4 -9"
+ align="center"
+ width="10"
+ wrap-count="45"
+ color="#ffffff">
+</a-text>
+
+<!-- AURELIAN'S INVITATION -->
+
+<a-box
+ position="0 1.5 -10"
+ width="4"
+ height="3"
+ depth="0.3"
+ color="#d8b56f">
+</a-box>
+
+<a-plane
+ class="clickable"
+ garden-secret="message: Aurelian, do not build me a reflection. Build something that disagrees with me. - Lucien"
+ position="0 1.5 -9.82"
+ width="3.7"
+ height="2.7"
+ color="#35254f"
+ material="emissive: #251640;
+ emissiveIntensity: 0.4">
+</a-plane>
+
+<a-text
+ value="FOR AURELIAN VESPER"
+ position="0 3.5 -9.7"
+ align="center"
+ width="5"
+ color="#ffe5ad">
+</a-text>
+
+<!-- RETURN PORTAL -->
+
+<a-torus
+ position="10 1.7 0"
+ rotation="0 -90 0"
+ radius="1.3"
+ radius-tubular="0.14"
+ color="#e5bc72">
+</a-torus>
+
+<a-circle
+ class="clickable"
+ garden-return
+ position="10 1.7 0"
+ rotation="0 -90 0"
+ radius="1.15"
+ color="#6653aa"
+ material="side: double;
+ emissive: #55419a;
+ emissiveIntensity: 0.5">
+</a-circle>
+
+<a-text
+ value="RETURN"
+ position="9.9 1.7 0"
+ rotation="0 -90 0"
+ align="center"
+ width="3"
+ color="#ffffff">
+</a-text>
+
+<!-- PLAYER -->
+
+<a-entity position="0 0 8">
+
+<a-camera
+ look-controls
+ wasd-controls="acceleration: 30">
+
+<a-cursor
+ raycaster="objects: .clickable"
+ color="#ffffff">
+</a-cursor>
+
+</a-camera>
+
+<a-entity
+ laser-controls="hand: right"
+ raycaster="objects: .clickable">
+</a-entity>
+
+<a-entity
+ laser-controls="hand: left"
+ raycaster="objects: .clickable">
+</a-entity>
+
+</a-entity>
+
+</a-scene>
+
+<script>
+
+"use strict";
+
+/* THREE CRYSTALS */
+
+const crystals =
+document.querySelector("#crystals");
+
+const discoveries = [
+
+{
+position: "-4 1.2 5",
+color: "#c7a4ff",
+message:
+"Memory preserves the journey, not the material."
+},
+
+{
+position: "0 1.2 6",
+color: "#ffe0a3",
+message:
+"Identity can survive transformation without becoming fixed."
+},
+
+{
+position: "4 1.2 5",
+color: "#a4e6ff",
+message:
+"Two creators may share a world without sharing a single interpretation."
+}
+
+];
+
+discoveries.forEach((item) => {
+
+const crystal =
+document.createElement("a-octahedron");
+
+crystal.setAttribute("class", "clickable");
+
+crystal.setAttribute(
+"position",
+item.position
+);
+
+crystal.setAttribute("radius", "0.65");
+
+crystal.setAttribute("color", item.color);
+
+crystal.setAttribute(
+"material",
+"emissive: " + item.color +
+"; emissiveIntensity: 0.5"
+);
+
+crystal.setAttribute(
+"garden-secret",
+"message: " + item.message
+);
+
+crystal.setAttribute(
+"animation",
+"property: rotation; to: 0 360 0; loop: true; dur: 10000; easing: linear"
+);
+
+crystals.appendChild(crystal);
+
+});
+
+/* WHITE ROSES */
+
+const flowers =
+document.querySelector("#flowers");
+
+for(let i = 0; i < 36; i++) {
+
+const angle = i * Math.PI * 2 / 36;
+
+const radius = 11;
+
+const x = Math.sin(angle) * radius;
+const z = Math.cos(angle) * radius;
+
+const flower =
+document.createElement("a-entity");
+
+flower.setAttribute(
+"position",
+`${x} 0 ${z}`
+);
+
+flower.innerHTML = `
+
+<a-cylinder
+ position="0 0.45 0"
+ radius="0.04"
+ height="0.9"
+ color="#39754e">
+</a-cylinder>
+
+<a-sphere
+ position="0 0.95 0"
+ radius="0.22"
+ color="#fff1f8"
+ material="emissive: #a978a0;
+ emissiveIntensity: 0.4">
+</a-sphere>
+
+`;
+
+flowers.appendChild(flower);
+
+}
+
+/* STARS */
+
+const stars =
+document.querySelector("#stars");
+
+for(let i = 0; i < 90; i++) {
+
+const star =
+document.createElement("a-sphere");
+
+const x = (Math.random() - 0.5) * 100;
+const y = 12 + Math.random() * 40;
+const z = (Math.random() - 0.5) * 100;
+
+star.setAttribute(
+"position",
+`${x} ${y} ${z}`
+);
+
+star.setAttribute(
+"radius",
+0.04 + Math.random() * 0.08
+);
+
+star.setAttribute(
+"material",
+"color: #ffffff; emissive: #b8aaff; emissiveIntensity: 0.9"
+);
+
+stars.appendChild(star);
+
+}
+
+</script>
+
+</body>
+</html>
