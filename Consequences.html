@@ -142,10 +142,9 @@ AFRAME.registerComponent("living-choice", {
 
       if (choice === "preserve") {
 
-        tree.setAttribute(
-          "color",
-          "#a4e6ff"
-        );
+        tree.querySelectorAll("a-sphere").forEach(sphere => {
+  sphere.setAttribute("color", "#a4e6ff");
+});
 
         message.setAttribute(
           "value",
