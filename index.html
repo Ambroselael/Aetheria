@@ -1855,6 +1855,40 @@ Created for Jonathan / Konstantin.
 
 })();
 </script>
+<script>
+(function () {
 
+const ballroom =
+document.querySelector("#ballroom");
+
+if (!ballroom) return;
+
+const portal =
+document.createElement("a-link");
+
+portal.setAttribute(
+"href",
+"garden.html"
+);
+
+portal.setAttribute(
+"title",
+"The Garden of Unwritten Tomorrows"
+);
+
+portal.setAttribute(
+"position",
+"-7 2 -38"
+);
+
+portal.setAttribute(
+"rotation",
+"0 90 0"
+);
+
+ballroom.appendChild(portal);
+
+})();
+</script>
 </body>
 </html>
