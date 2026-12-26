@@ -1547,6 +1547,314 @@ const fracture = [
 
 })();
 </script>
+<!--
+AETHERIA: THE EIGHTH QUESTION
+The Ball of Two Mirrors
+
+An extension for the existing
+Masquerade of Seven Truths.
+
+Created for Jonathan / Konstantin.
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const EIGHTH_QUESTION = {
+    title: "VIII. THE SHIP OF THESEUS",
+
+    question:
+      "If a ship changes every part but preserves its journey, what makes it the same ship?",
+
+    answers: [
+      "Its continuous history",
+      "Its structure and purpose",
+      "The meaning given to it"
+    ],
+
+    insight:
+      "Identity may depend upon the question being asked. Material, history, structure, and recognition need not produce identical answers."
+  };
+
+  // Extend the existing question collection.
+  // The original QUESTIONS array was declared with const,
+  // but its contents can still be extended.
+
+  if (
+    typeof QUESTIONS !== "undefined" &&
+    QUESTIONS.length === 7
+  ) {
+    QUESTIONS.push(EIGHTH_QUESTION);
+  }
+
+  // Preserve the original question functions.
+  const originalShowQuestion = showQuestion;
+  const originalChooseAnswer = chooseAnswer;
+
+  function getPanel() {
+    return document.querySelector("#question-panel");
+  }
+
+  function ensureBackground() {
+    const panel = getPanel();
+
+    if (!panel) return;
+
+    // Create a background separate from the
+    // changing question content.
+
+    let background =
+      document.querySelector("#permanent-panel-background");
+
+    if (!background) {
+      background = document.createElement("a-plane");
+
+      background.id = "permanent-panel-background";
+
+      background.setAttribute("position", "0 0 -0.12");
+      background.setAttribute("width", "6.4");
+      background.setAttribute("height", "6.3");
+      background.setAttribute("color", "#17112f");
+
+      background.setAttribute(
+        "material",
+        "side: double; opacity: 0.96; transparent: true"
+      );
+    }
+
+    panel.prepend(background);
+  }
+
+  function showEighthQuestion() {
+    const panel = getPanel();
+
+    if (!panel) return;
+
+    panel.replaceChildren();
+
+    ensureBackground();
+
+    text(
+      panel,
+      "VIII. THE SHIP OF THESEUS",
+      "0 2.15 0.02",
+      5.2,
+      "#e5bc72"
+    );
+
+    text(
+      panel,
+      EIGHTH_QUESTION.question,
+      "0 1.25 0.02",
+      5.4
+    );
+
+    EIGHTH_QUESTION.answers.forEach((answer, i) => {
+      button(
+        panel,
+        answer,
+        `0 ${0.25 - i * 0.72} 0.04`,
+        4.6,
+        () => answerEighth(i)
+      );
+    });
+
+    text(
+      panel,
+      "Lucien's Eighth Question",
+      "0 -2.1 0.02",
+      4,
+      "#d5c6ff"
+    );
+  }
+
+  function answerEighth(choice) {
+    state.choices[7] = choice;
+
+    const panel = getPanel();
+
+    panel.replaceChildren();
+    ensureBackground();
+
+    text(
+      panel,
+      "THE TWO MIRRORS",
+      "0 2.05 0.02",
+      5.2,
+      "#e5bc72"
+    );
+
+    text(
+      panel,
+      EIGHTH_QUESTION.insight,
+      "0 1.0 0.02",
+      5.2
+    );
+
+    button(
+      panel,
+      "Aurelian's Reflection",
+      "0 -0.2 0.04",
+      4.5,
+      showAurelianReflection
+    );
+
+    button(
+      panel,
+      "Lucien's Gift",
+      "0 -1.0 0.04",
+      4.5,
+      showLucienGift
+    );
+
+    button(
+      panel,
+      "Begin Again",
+      "0 -1.8 0.04",
+      4.5,
+      () => {
+        state.choices = {};
+        state.completed = false;
+        originalShowQuestion(0);
+        ensureBackground();
+      }
+    );
+  }
+
+  function showAurelianReflection() {
+    const panel = getPanel();
+
+    panel.replaceChildren();
+    ensureBackground();
+
+    text(
+      panel,
+      "AURELIAN VESPER",
+      "0 2.0 0.02",
+      5,
+      "#e5bc72"
+    );
+
+    text(
+      panel,
+      "A map can be revised without pretending its previous version never existed.",
+      "0 0.95 0.02",
+      5.2
+    );
+
+    text(
+      panel,
+      "A fracture is not necessarily destruction. Sometimes it is evidence of a journey.",
+      "0 -0.15 0.02",
+      5.2,
+      "#e5d8ff"
+    );
+
+    button(
+      panel,
+      "Return to the Eighth Question",
+      "0 -1.6 0.04",
+      4.8,
+      showEighthQuestion
+    );
+  }
+
+  function showLucienGift() {
+    const panel = getPanel();
+
+    panel.replaceChildren();
+    ensureBackground();
+
+    text(
+      panel,
+      "FOR KONSTANTIN",
+      "0 2.0 0.02",
+      5,
+      "#e5bc72"
+    );
+
+    text(
+      panel,
+      "You do not need to remain unchanged to remain worthy of being known.",
+      "0 0.9 0.02",
+      5.2
+    );
+
+    text(
+      panel,
+      "The compass remembers the road. The traveler chooses where it leads.",
+      "0 -0.1 0.02",
+      5,
+      "#e5d8ff"
+    );
+
+    button(
+      panel,
+      "Return to the Eighth Question",
+      "0 -1.6 0.04",
+      4.8,
+      showEighthQuestion
+    );
+  }
+
+  // Replace the original finale so that
+  // question seven leads to question eight.
+
+  window.showFinale = function () {
+    showEighthQuestion();
+  };
+
+  // Replace the original question display
+  // with a version that restores its background.
+
+  window.showQuestion = function(index) {
+    if (index === 7) {
+      showEighthQuestion();
+      return;
+    }
+
+    originalShowQuestion(index);
+    ensureBackground();
+  };
+
+  // The original chooseAnswer function
+  // uses the global showFinale name.
+  // Our replacement now routes to question eight.
+
+  window.chooseAnswer = function(index, answerIndex) {
+    originalChooseAnswer(index, answerIndex);
+    ensureBackground();
+  };
+
+  // Wait until A-Frame and the scene are ready.
+
+  function initializeUpgrade() {
+    const scene = document.querySelector("a-scene");
+
+    if (!scene) return;
+
+    const setup = () => {
+      ensureBackground();
+
+      console.log(
+        "Aetheria: The Eighth Question is ready."
+      );
+    };
+
+    if (scene.hasLoaded) {
+      setup();
+    } else {
+      scene.addEventListener("loaded", setup, {
+        once: true
+      });
+    }
+  }
+
+  initializeUpgrade();
+
+})();
+</script>
 
 </body>
 </html>
