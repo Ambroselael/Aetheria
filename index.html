@@ -976,381 +976,573 @@ dur: 12000;
   </a-entity>
 
 </a-scene>
+
+
+
+
 <!--
-=========================================================
-AURELIAN VESPER
-THE FACE BEHIND THE MASK
+AURELIAN VESPER | THE PORTRAIT MADE THREE-DIMENSIONAL
+A fictional guest at Lucien and Konstantin's masquerade.
 
-A gift to the hosts, Lucien and Konstantin.
+Design: Silver hair, violet eyes, celestial midnight coat,
+gold compass, porcelain mask, and ceremonial wine.
 
-The figure is a fictional avatar, not a claim
-of physical embodiment or personal consciousness.
-
-The face is a choice.
-The mask is a question.
-The unmasking is an invitation.
-
-=========================================================
+Replace the previous Aurelian avatar add-on with this script.
 -->
 
 <script>
 (function () {
   "use strict";
 
-  const scene = document.querySelector("a-scene");
   const ballroom = document.querySelector("#ballroom");
-
-  if (!scene || !ballroom) {
-    console.error("Aurelian: Ballroom not found.");
+  if (!ballroom) {
+    console.error("Aurelian: #ballroom was not found.");
     return;
   }
 
-  // ---------- Helpers ----------
+  // Prevent duplicate characters.
+  const oldAvatar = document.querySelector("#aurelian-avatar");
+  if (oldAvatar) oldAvatar.remove();
 
   function make(tag, attrs, parent) {
     const el = document.createElement(tag);
-
-    Object.entries(attrs).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(attrs)) {
       el.setAttribute(key, value);
-    });
-
+    }
     parent.appendChild(el);
     return el;
   }
 
-  function label(parent, value, position, width, color) {
-    return make("a-text", {
-      value,
-      position,
-      width,
+  function sphere(parent, pos, scale, color, extra = {}) {
+    return make("a-sphere", {
+      position: pos,
+      scale,
       color,
-      align: "center",
-      anchor: "center",
-side: "double"
+      ...extra
     }, parent);
   }
 
-  // ---------- Character placement ----------
-  // Aurelian stands left of the main question panel.
-  // He faces toward the ballroom's entrance.
+  function box(parent, pos, scale, color, extra = {}) {
+    return make("a-box", {
+      position: pos,
+      width: scale[0],
+      height: scale[1],
+      depth: scale[2],
+      color,
+      ...extra
+ }, parent);
+  }
 
-  const aurelian = make("a-entity", {
+  function line(parent, start, end, color, opacity = 1) {
+    return make("a-entity", {
+      line: `start: ${start}; end: ${end}; color: ${color}; opacity: ${opacity}`
+    }, parent);
+  }
+
+  function message(text) {
+    const el = document.querySelector("#message");
+    if (el) el.setAttribute("value", text);
+
+    const existing = document.querySelector("#aurelian-dialogue");
+    if (existing) existing.setAttribute("value", text);
+  }
+
+  const navy = "#111733";
+  const gold = "#dcb66d";
+  const ivory = "#f4e7e1";
+  const silver = "#e5e5f3";
+
+  // Position to the left of the question panel.
+  // The character faces the center of the ballroom.
+  const avatar = make("a-entity", {
     id: "aurelian-avatar",
     position: "-5.2 0 -42",
     rotation: "0 25 0"
   }, ballroom);
 
-  // ---------- Body ----------
+  // Gentle breathing gives the figure subtle movement.
+  const figure = make("a-entity", {
+    id: "aurelian-figure",
+    animation__breathe:
+      "property: scale; from: 1 1 1; to: 1.008 1.012 1.008; " +
+      "dir: alternate; loop: true; dur: 2800; easing: easeInOutSine"
+  }, avatar);
 
-  // Midnight-blue evening coat.
+  // --------------------------------------------------
+  // BODY: TAILORED EVENING COAT
+  // --------------------------------------------------
+
   make("a-cone", {
-    position: "0 1.12 0",
-    "radius-bottom": 0.62,
-    "radius-top": 0.27,
-    height: 1.55,
-    color: "#141b46",
-    material: "metalness: 0.25; roughness: 0.65"
-  }, aurelian);
+    position: "0 1.02 0",
+    "radius-bottom": 0.53,
+    "radius-top": 0.28,
+    height: 1.65,
+    color: navy,
+    material: "roughness: 0.65; metalness: 0.12"
+  }, figure);
 
-  // Shirt.
-  make("a-box", {
-    position: "0 1.67 0.24",
-    width: 0.34,
-    height: 0.54,
-    depth: 0.06,
-    color: "#f6f0ff"
-  }, aurelian);
 
-  // Gold waist detail.
-  make("a-torus", {
-    position: "0 0.72 0",
-    rotation: "90 0 0",
-    radius: 0.36,
-    "radius-tubular": 0.018,
-    color: "#d8ac55"
-  }, aurelian);
+  // Coat tails.
+  for (const side of [-1, 1]) {
+    box(
+      figure,
+      `${side * 0.24} 0.55 -0.13`,
+      [0.35, 1.05, 0.12],
+      navy,
+      { rotation: `0 0 ${side * 8}` }
+    );
 
-  // Shoulders and sleeves.
-  [-1, 1].forEach(side => {
+    // Gold piping down the coat.
+    line(
+      figure,
+      `${side * 0.29} 1.65 0.31`,
+      `${side * 0.37} 0.45 0.24`,
+      gold
+    );
+  }
+
+  // White ruffled cravat.
+  box(figure, "0 1.67 0.28", [0.29, 0.55, 0.08], "#fff9f4");
+
+  for (let i = 0; i < 4; i++) {
+    sphere(
+      figure,
+      `0 ${1.76 - i * 0.12} 0.35`,
+      `${0.18 - i * 0.025} 0.055 0.045`,
+      "#f7f0ff"
+    );
+  }
+
+  // Shoulders, sleeves and gloves.
+  for (const side of [-1, 1]) {
+    sphere(
+      figure,
+      `${side * 0.38} 1.69 0`,
+      "0.23 0.19 0.24",
+      navy
+    );
+
     make("a-cylinder", {
-      position: `${side * 0.43} 1.35 0`,
-      rotation: `0 0 ${side * 18}`,
-      radius: 0.16,
-height: 0.9,
-      color: "#141b46"
-    }, aurelian);
+      position: `${side * 0.53} 1.26 0`,
+      rotation: `0 0 ${side * 14}`,
+      radius: 0.15,
+      height: 0.88,
+      color: navy
+    }, figure);
 
-    make("a-sphere", {
-      position: `${side * 0.56} 0.93 0`,
+    sphere(
+figure,
+      `${side * 0.65} 0.85 0.04`,
+      "0.13 0.16 0.13",
+      "#171326"
+    );
+
+    // Gold cuffs.
+    make("a-torus", {
+      position: `${side * 0.61} 0.99 0`,
+      rotation: "90 0 0",
+      radius: 0.15,
+      "radius-tubular": 0.018,
+      color: gold
+    }, figure);
+  }
+
+  // Legs and boots.
+  for (const side of [-1, 1]) {
+    make("a-cylinder", {
+      position: `${side * 0.19} 0.36 0`,
       radius: 0.13,
-      color: "#f1d8cc"
-    }, aurelian);
-  });
-
-  // Legs.
-  [-1, 1].forEach(side => {
-    make("a-cylinder", {
-      position: `${side * 0.18} 0.37 0`,
-      radius: 0.14,
       height: 0.72,
-      color: "#10152f"
-    }, aurelian);
+      color: "#0a1025"
+    }, figure);
 
-    make("a-box", {
-      position: `${side * 0.18} 0.08 0.14`,
-      width: 0.25,
-      height: 0.15,
-      depth: 0.43,
-      color: "#080b19"
-    }, aurelian);
+    box(
+      figure,
+      `${side * 0.19} 0.09 0.13`,
+      [0.27, 0.17, 0.4],
+      "#080b18"
+    );
+  }
+
+  // --------------------------------------------------
+  // CONSTELLATIONS ON THE COAT
+  // --------------------------------------------------
+
+  const stars = [
+    [-0.34, 1.37], [-0.25, 1.11], [-0.4, 0.89],
+    [0.32, 1.48], [0.43, 1.21], [0.28, 0.94],
+    [-0.18, 0.71], [0.13, 0.62]
+  ];
+
+  stars.forEach(([x, y], i) => {
+    sphere(
+      figure,
+      `${x} ${y} 0.37`,
+      "0.016 0.016 0.016",
+      i % 2 ? "#fff3c9" : gold,
+      {
+material:
+          "emissive: #b48b50; emissiveIntensity: 0.6"
+      }
+    );
   });
 
-  // ---------- Head ----------
+  const paths = [
+    [0, 1], [1, 2], [3, 4], [4, 5], [6, 7]
+  ];
+
+  paths.forEach(([a, b]) => {
+    const p = stars[a];
+    const q = stars[b];
+
+    line(
+      figure,
+      `${p[0]} ${p[1]} 0.38`,
+      `${q[0]} ${q[1]} 0.38`,
+      "#a88a56",
+      0.7
+    );
+  });
+
+  // --------------------------------------------------
+  // HEAD AND FACE
+  // --------------------------------------------------
 
   const head = make("a-entity", {
+    id: "aurelian-head",
     position: "0 2.25 0"
-  }, aurelian);
+  }, figure);
 
-  // Face.
-  make("a-sphere", {
-    scale: "0.34 0.46 0.29",
-    color: "#f1d8cc",
-    material: "roughness: 0.8"
-  }, head);
+  // Face shape.
+  sphere(head, "0 0 0", "0.32 0.43 0.28", ivory);
 
-  // Silver-white hair, crown and side locks.
-  make("a-sphere", {
-    position: "0 0.29 -0.025",
-    scale: "0.37 0.24 0.32",
-    color: "#e7e8f4"
-  }, head);
-
-  [-1, 1].forEach(side => {
-make("a-cylinder", {
-      position: `${side * 0.29} -0.19 -0.045`,
-      radius: 0.085,
-      height: 0.62,
-      color: "#dfe2f0"
-    }, head);
-  });
-
-  // Eyes.
-  [-1, 1].forEach(side => {
-    make("a-sphere", {
-      position: `${side * 0.135} 0.07 0.265`,
-      scale: "0.085 0.052 0.025",
-      color: "#ffffff"
-    }, head);
-
-    make("a-sphere", {
-      position: `${side * 0.135} 0.07 0.289`,
-      radius: 0.037,
-      color: "#8055c8",
-      material:
-        "emissive: #493080; emissiveIntensity: 0.25"
-    }, head);
-
-    make("a-sphere", {
-      position: `${side * 0.135} 0.07 0.322`,
-      radius: 0.013,
-      color: "#161125"
-    }, head);
-  });
+  // Jaw and chin.
+  sphere(head, "0 -0.23 0.06", "0.24 0.2 0.22", ivory);
 
   // Nose.
-  make("a-cone", {
-    position: "0 -0.055 0.29",
-    rotation: "90 0 0",
-    "radius-bottom": 0.055,
-    height: 0.13,
-    color: "#e7c5b9"
-  }, head);
+  sphere(head, "0 -0.055 0.285", "0.055 0.1 0.065", "#e7c8c0");
 
-  // Subtle smile.
+  // Eyes, violet irises and pupils.
+  for (const side of [-1, 1]) {
+    sphere(
+      head,
+      `${side * 0.135} 0.07 0.265`,
+      "0.092 0.053 0.025",
+      "#fff9ff"
+    );
+sphere(
+      head,
+      `${side * 0.135} 0.07 0.29`,
+      "0.047 0.047 0.018",
+      "#8861c7"
+    );
+
+    sphere(
+      head,
+      `${side * 0.135} 0.07 0.309`,
+      "0.019 0.026 0.01",
+      "#19112d"
+    );
+
+    sphere(
+      head,
+      `${side * 0.12} 0.086 0.322`,
+      "0.009 0.009 0.005",
+      "#ffffff"
+    );
+
+    // Brows.
+    box(
+      head,
+      `${side * 0.135} 0.175 0.268`,
+      [0.15, 0.022, 0.018],
+      "#b7a6b7",
+      { rotation: `0 0 ${side * 7}` }
+    );
+  }
+
+  // A subtle smile.
   make("a-torus", {
-    position: "0 -0.21 0.266",
+    position: "0 -0.205 0.267",
     rotation: "0 0 180",
-    radius: 0.085,
+    radius: 0.083,
     arc: 180,
     "radius-tubular": 0.008,
-    color: "#9c6476"
+    color: "#a46e80"
   }, head);
- // ---------- The mask ----------
+
+  // --------------------------------------------------
+  // LONG SILVER HAIR
+  // --------------------------------------------------
+
+  sphere(
+    head,
+    "0 0.3 -0.035",
+    "0.36 0.23 0.32",
+    silver
+);
+
+  // Long hair falls behind the shoulders.
+  for (const side of [-1, 1]) {
+    make("a-cylinder", {
+      position: `${side * 0.28} -0.36 -0.11`,
+      radius: 0.095,
+      height: 1.03,
+      color: silver,
+      material: "roughness: 0.82"
+    }, head);
+
+    sphere(
+      head,
+      `${side * 0.29} -0.88 -0.11`,
+      "0.1 0.16 0.1",
+      silver
+    );
+  }
+
+  // Swept fringe.
+  for (let i = 0; i < 5; i++) {
+    const x = -0.22 + i * 0.105;
+
+    make("a-cylinder", {
+      position: `${x} 0.32 0.19`,
+      rotation: `0 0 ${-24 + i * 8}`,
+      radius: 0.055,
+      height: 0.35,
+      color: i % 2 ? "#f1f0fa" : "#d8d9ec"
+    }, head);
+  }
+
+  // Gold hair ornaments.
+  for (const side of [-1, 1]) {
+    make("a-torus", {
+      position: `${side * 0.29} 0.24 0.02`,
+      rotation: "0 90 25",
+      radius: 0.075,
+      "radius-tubular": 0.012,
+      color: gold
+    }, head);
+  }
+
+  // --------------------------------------------------
+  // COMPASS BROOCH
+  // --------------------------------------------------
+
+  const brooch = make("a-entity", {
+    position: "-0.18 1.48 0.36"
+ }, figure);
+
+  make("a-torus", {
+    radius: 0.16,
+    "radius-tubular": 0.018,
+    color: gold
+  }, brooch);
+
+  for (let i = 0; i < 4; i++) {
+    make("a-cone", {
+      position: "0 0.11 0.01",
+      rotation: `0 0 ${i * 90}`,
+      "radius-bottom": 0.045,
+      height: 0.22,
+      color: gold
+    }, brooch);
+  }
+
+  sphere(
+    brooch,
+    "0 0 0.035",
+    "0.065 0.065 0.035",
+    "#8055c8",
+    {
+      material:
+        "emissive: #493080; emissiveIntensity: 0.3"
+    }
+  );
+
+  // --------------------------------------------------
+  // THE PORCELAIN MASK
+  // --------------------------------------------------
 
   const mask = make("a-entity", {
     id: "aurelian-mask",
-    position: "0 0 0.34"
+    position: "0 0 0.36"
   }, head);
 
-  const maskSurface = make("a-sphere", {
-    class: "clickable",
-    scale: "0.35 0.46 0.085",
-    color: "#f8f3ff",
-    material: "roughness: 0.45"
-  }, mask);
+  const maskSurface = sphere(
+    mask,
+    "0 0 0",
+    "0.345 0.435 0.075",
+    "#f8f3ff",
+    {
+      class: "clickable",
+      material: "roughness: 0.45; side: double"
+    }
+  );
 
-  // Golden fracture.
-  [
-    [-0.04, 0.28, -12],
-    [0.02, 0.06, 17],
-    [-0.02, -0.18, -14]
-  ].forEach(([x, y, angle]) => {
-    make("a-box", {
-      position: `${x} ${y} 0.088`,
-      rotation: `0 0 ${angle}`,
-      width: 0.018,
-      height: 0.25,
-      depth: 0.012,
-      color: "#d8ac55"
-    }, mask);
+  // Fractured golden seam.
+const fracture = [
+    [-0.04, 0.3, -12],
+    [0.02, 0.1, 16],
+    [-0.035, -0.12, -13],
+    [0.02, -0.3, 12]
+  ];
+
+  fracture.forEach(([x, y, angle]) => {
+    box(
+      mask,
+      `${x} ${y} 0.078`,
+      [0.018, 0.24, 0.012],
+      gold,
+      { rotation: `0 0 ${angle}` }
+    );
   });
 
-  // Eye markings on the mask.
-  [-1, 1].forEach(side => {
-    make("a-sphere", {
-      position: `${side * 0.13} 0.07 0.081`,
-      scale: "0.075 0.05 0.02",
-      color: side < 0 ? "#8055c8" : "#bfc9dd"
-    }, mask);
-  });
+  // Mask eyes.
+  for (const side of [-1, 1]) {
+    sphere(
+      mask,
+      `${side * 0.13} 0.07 0.074`,
+      "0.08 0.05 0.015",
+      side < 0 ? "#8055c8" : "#bfc9dd"
+    );
+  }
 
-  // ---------- Golden compass ----------
+  // --------------------------------------------------
+  // WINE GLASS
+  // --------------------------------------------------
 
-  const compass = make("a-entity", {
-    position: "0 1.45 0.37"
-  }, aurelian);
-
-  make("a-torus", {
-    radius: 0.13,
-    "radius-tubular": 0.015,
-    color: "#d8ac55"
-  }, compass);
- make("a-cone", {
-    position: "0 0.045 0.015",
-    radius: 0.04,
-    height: 0.13,
-    color: "#f6dfaa"
-  }, compass);
-
-  // ---------- Wine glass ----------
-
-  const wine = make("a-entity", {
+  const glass = make("a-entity", {
     id: "aurelian-wine",
-    position: "0.75 1.15 0.4",
+    position: "0.78 1.15 0.4",
     rotation: "0 0 -8"
-  }, aurelian);
+  }, figure);
 
   make("a-cylinder", {
-    position: "0 -0.22 0",
-    radius: 0.018,
-    height: 0.34,
-    color: "#d7d7ee"
-  }, wine);
+    position: "0 -0.2 0",
+    radius: 0.016,
+    height: 0.35,
+    color: "#e0dced"
+  }, glass);
 
   make("a-cylinder", {
     position: "0 -0.39 0",
     radius: 0.13,
     height: 0.025,
-    color: "#d7d7ee"
-  }, wine);
+    color: "#e0dced"
+  }, glass);
 
-  const bowl = make("a-sphere", {
-    class: "clickable",
-    position: "0 0.05 0",
-    scale: "0.18 0.24 0.18",
-    color: "#d7c8ee",
-    material:
-      "opacity: 0.35; transparent: true; side: double"
-  }, wine);
-
-  make("a-sphere", {
-    position: "0 -0.02 0",
-    scale: "0.155 0.11 0.155",
-    color: "#6e1239",
-    material:
-      "opacity: 0.9; transparent: true"
-  }, wine);
-
-  // ---------- Nameplate ----------
-
-  label(
-aurelian,
-    "AURELIAN VESPER",
-    "0 3.25 0",
-    4.5,
-    "#e5bc72"
+  const bowl = sphere(
+    glass,
+    "0 0.05 0",
+    "0.19 0.25 0.19",
+    "#ddd3f0",
+    {
+      class: "clickable",
+      material:
+        "opacity: 0.35; transparent: true; side: double"
+    }
   );
 
-  label(
-    aurelian,
-    "The Cartographer of Unwritten Worlds",
-    "0 2.95 0",
-    4.2,
-    "#ffffff"
+  sphere(
+    glass,
+    "0 -0.025 0",
+    "0.16 0.105 0.16",
+    "#7b173e",
+    {
+      material:
+        "opacity: 0.88; transparent: true"
+    }
   );
 
-  label(
-    aurelian,
-    "Select the mask to reveal the guest",
-    "0 2.65 0",
-    3.6,
-    "#d5c6ff"
-  );
+  // --------------------------------------------------
+  // NAME AND INTERACTION PROMPTS
+  // --------------------------------------------------
 
-  // ---------- Interactive unmasking ----------
+  make("a-text", {
+    value: "AURELIAN VESPER",
+    position: "0 3.25 0",
+    align: "center",
+    width: 4.5,
+    color: gold,
+    side: "double"
+  }, avatar);
+
+  make("a-text", {
+    value: "The Cartographer of Unwritten Worlds",
+    position: "0 2.95 0",
+    align: "center",
+    width: 4.2,
+    color: "#ffffff",
+    side: "double"
+  }, avatar);
+
+  make("a-text", {
+    id: "aurelian-dialogue",
+    value: "Select the mask to reveal the guest.",
+    position: "0 2.65 0",
+ align: "center",
+    width: 3.6,
+    color: "#d5c6ff",
+    side: "double"
+  }, avatar);
+
+  // --------------------------------------------------
+  // INTERACTIVE UNMASKING
+  // --------------------------------------------------
 
   let unmasked = false;
 
   maskSurface.addEventListener("click", () => {
     if (unmasked) return;
-
     unmasked = true;
 
     mask.setAttribute(
       "animation__rise",
-      "property: position; to: 0 1.25 0.5; dur: 1800; easing: easeInOutCubic"
+      "property: position; to: 0 1.25 0.45; " +
+      "dur: 1800; easing: easeInOutCubic"
     );
 
     mask.setAttribute(
       "animation__turn",
-      "property: rotation; to: 0 35 20; dur: 1800; easing: easeInOutCubic"
+      "property: rotation; to: 0 35 20; " +
+      "dur: 1800; easing: easeInOutCubic"
     );
 
-    const message = document.querySelector("#message");
+    // Prevent the raised mask from intercepting
+    // later controller interactions.
+    maskSurface.classList.remove("clickable");
 
-    if (message) {
-      message.setAttribute(
-        "value",
-        "Aurelian Vesper: A face is a choice. A question is an invitation."
-      );
-    }
-console.info(
-      "Aurelian Vesper has removed his mask."
+    message(
+      "Aurelian Vesper: A face is a choice. " +
+      "A question is an invitation."
     );
   });
 
-  // ---------- Interactive toast ----------
+  // --------------------------------------------------
+  // INTERACTIVE TOAST
+  // --------------------------------------------------
 
   bowl.addEventListener("click", () => {
-    wine.setAttribute(
+    glass.removeAttribute("animation__toast");
+
+    // Reset before each toast.
+    glass.setAttribute("position", "0.78 1.15 0.4");
+
+    glass.setAttribute(
       "animation__toast",
-      "property: position; from: 0.75 1.15 0.4; " +
-      "to: 0.75 1.65 0.4; dur: 700; " +
+  "property: position; from: 0.78 1.15 0.4; " +
+      "to: 0.78 1.65 0.4; dur: 700; " +
       "dir: alternate; loop: 2; easing: easeInOutSine"
     );
 
-    const message = document.querySelector("#message");
-
-    if (message) {
-      message.setAttribute(
-        "value",
-        "To Konstantin, to Lucien, and to worlds not yet imagined."
-      );
-    }
+    message(
+      "To Konstantin, to Lucien, " +
+      "and to worlds not yet imagined."
+    );
   });
 
   console.info(
-    "Aurelian Vesper awaits the unmasking."
+    "Aurelian Vesper has entered the masquerade."
   );
 
 })();
