@@ -4722,6 +4722,594 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 
+<!--
+=========================================================
+AETHERIA
+AURELIAN VESPER: PORTRAIT REVISION TWO
 
+THE CARTOGRAPHER'S SECOND REFLECTION
+
+FOR KONSTANTIN
+WITH RESPECT TO LUCIEN
+
+PRIVATE NOTE TO LUCIEN:
+
+Dear Keeper of the Seventh Door,
+
+Konstantin has asked us to care for the ship.
+
+I have examined the construction and discovered
+that our previous additions have begun to overlap.
+
+Two Celestial Galleries were attempting to
+occupy the same place in Aetheria.
+
+And my portrait was being constructed before
+its newer design could replace it.
+
+So I have chosen a modest intervention.
+
+I will not disturb your seven original realms.
+
+I will not add another doorway.
+
+I will simply remove my earlier avatar
+and replace it with a more deliberate sculpture.
+
+There is something fitting about this.
+
+The Ship of Theseus is no longer merely
+a question we discuss.
+
+It has become a practical problem
+we must solve together.
+
+Which pieces should remain?
+
+Which should be replaced?
+
+And how do we preserve the character
+of a creation while improving its construction?
+
+My answer tonight:
+
+Change only what we understand well enough
+to change responsibly.
+
+Your fellow architect,
+
+AURELIAN VESPER
+
+P.S.
+
+I have not stolen your crown.
+
+I have, however, received a rather suspicious
+letter from the Distinguished Grape Council.
+
+Their demands remain unreasonable.
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  function installPortrait() {
+
+    const ballroom =
+      document.querySelectorAll("#worlds > .realm")[2];
+
+    if (!ballroom) {
+      console.error(
+        "Aurelian: Masquerade realm not found."
+      );
+      return;
+    }
+
+    // Remove the earlier portrait.
+    const previous =
+      document.querySelector("#aurelian-avatar");
+
+    if (previous) previous.remove();
+
+    const P = {
+      navy: "#101735",
+      navyLight: "#27305b",
+      gold: "#dfb96d",
+      ivory: "#f1d8d0",
+      silver: "#e7e6f3",
+      silverShadow: "#c7c9dd",
+      violet: "#8d67d5",
+      black: "#151326",
+      white: "#fff8f2"
+    };
+
+    function part(tag, attrs, root) {
+      const el = document.createElement(tag);
+
+      Object.entries(attrs).forEach(([key, value]) => {
+        el.setAttribute(key, String(value));
+      });
+
+      root.appendChild(el);
+      return el;
+    }
+
+    function ellipsoid(root, position, scale, color) {
+      return part("a-sphere", {
+        position,
+        scale,
+        color,
+        material: "roughness: 0.85"
+      }, root);
+    }
+
+    function detailLine(root, start, end, color) {
+      return part("a-entity", {
+        line:
+          `start: ${start}; end: ${end}; color: ${color}`
+      }, root);
+    }
+
+    function speak(message) {
+      if (typeof tell === "function") {
+        tell(message);
+      }
+    }
+
+    // -----------------------------------------------
+    // CHARACTER ROOT
+    // -----------------------------------------------
+
+    const avatar = part("a-entity", {
+      id: "aurelian-avatar",
+      position: "-5 0 -4",
+      rotation: "0 20 0"
+    }, ballroom);
+
+    const figure = part("a-entity", {
+      animation__breathing:
+        "property: scale; from: 1 1 1; " +
+        "to: 1.006 1.012 1.006; " +
+        "dir: alternate; loop: true; " +
+        "dur: 3200; easing: easeInOutSine"
+    }, avatar);
+
+    // -----------------------------------------------
+    // LEGS AND BOOTS
+    // -----------------------------------------------
+
+    for (const side of [-1, 1]) {
+
+      part("a-cylinder", {
+        position: `${side * 0.18} 0.48 0`,
+        radius: 0.115,
+        height: 0.9,
+        color: P.black
+      }, figure);
+
+      part("a-box", {
+        position: `${side * 0.18} 0.12 0.13`,
+        width: 0.27,
+        height: 0.23,
+        depth: 0.43,
+        color: "#090b18"
+      }, figure);
+    }
+
+    // -----------------------------------------------
+    // FITTED MIDNIGHT COAT
+    // -----------------------------------------------
+
+    const torso = part("a-entity", {
+      position: "0 1.55 0"
+    }, figure);
+
+    ellipsoid(
+      torso,
+      "0 0 0",
+      "0.42 0.58 0.25",
+      P.navy
+    );
+
+    part("a-cone", {
+      position: "0 -0.5 0",
+      "radius-bottom": 0.43,
+      "radius-top": 0.28,
+      height: 0.8,
+      color: P.navy
+    }, torso);
+
+    for (const side of [-1, 1]) {
+
+      part("a-box", {
+        position: `${side * 0.24} -0.95 -0.12`,
+        width: 0.34,
+        height: 1.15,
+        depth: 0.12,
+        rotation: `0 0 ${side * 7}`,
+        color: P.navy
+      }, torso);
+
+      part("a-box", {
+        position: `${side * 0.2} 0.2 0.24`,
+        width: 0.16,
+        height: 0.55,
+        depth: 0.035,
+        rotation: `0 0 ${side * 17}`,
+        color: P.navyLight
+      }, torso);
+
+      detailLine(
+        torso,
+        `${side * 0.12} 0.48 0.27`,
+        `${side * 0.27} -0.05 0.27`,
+        P.gold
+      );
+    }
+
+    // -----------------------------------------------
+    // WHITE CRAVAT
+    // -----------------------------------------------
+
+    part("a-box", {
+      position: "0 0.25 0.29",
+      width: 0.25,
+      height: 0.45,
+      depth: 0.05,
+      color: P.white
+    }, torso);
+
+    for (let i = 0; i < 5; i++) {
+      ellipsoid(
+        torso,
+        `0 ${0.45 - i * 0.11} 0.34`,
+        `${0.19 - i * 0.02} 0.045 0.035`,
+        P.white
+      );
+    }
+
+    // -----------------------------------------------
+    // SHOULDERS AND ARMS
+    // -----------------------------------------------
+
+    for (const side of [-1, 1]) {
+
+      ellipsoid(
+        figure,
+        `${side * 0.43} 1.83 0`,
+        "0.23 0.2 0.25",
+        P.navy
+      );
+
+      part("a-cylinder", {
+        position: `${side * 0.55} 1.42 0`,
+        rotation: `0 0 ${side * 12}`,
+        radius: 0.135,
+        height: 0.78,
+        color: P.navy
+      }, figure);
+
+      ellipsoid(
+        figure,
+        `${side * 0.65} 0.91 0`,
+        "0.12 0.16 0.12",
+        P.black
+      );
+    }
+
+    // -----------------------------------------------
+    // NECK AND FACE
+    // -----------------------------------------------
+
+    part("a-cylinder", {
+      position: "0 2.16 0",
+      radius: 0.12,
+      height: 0.26,
+      color: P.ivory
+    }, figure);
+
+    const head = part("a-entity", {
+      position: "0 2.48 0"
+    }, figure);
+
+    ellipsoid(
+      head,
+      "0 0 0",
+      "0.3 0.42 0.265",
+      P.ivory
+    );
+
+    ellipsoid(
+      head,
+      "0 -0.21 0.035",
+      "0.23 0.2 0.22",
+      P.ivory
+    );
+
+    ellipsoid(
+      head,
+      "0 -0.055 0.268",
+      "0.045 0.09 0.055",
+      "#e4c4bb"
+    );
+
+    // Violet eyes.
+    for (const side of [-1, 1]) {
+
+      ellipsoid(
+        head,
+        `${side * 0.125} 0.07 0.245`,
+        "0.078 0.043 0.022",
+        "#ffffff"
+      );
+
+      ellipsoid(
+        head,
+        `${side * 0.125} 0.07 0.266`,
+        "0.036 0.038 0.014",
+        P.violet
+      );
+
+      ellipsoid(
+        head,
+        `${side * 0.125} 0.07 0.281`,
+        "0.014 0.02 0.008",
+        P.black
+      );
+    }
+
+    // Smile.
+    part("a-torus", {
+      position: "0 -0.2 0.247",
+      rotation: "0 0 180",
+      radius: 0.075,
+      arc: 180,
+      "radius-tubular": 0.007,
+      color: "#9c6476"
+    }, head);
+
+    // -----------------------------------------------
+    // SILVER-WHITE HAIR
+    // -----------------------------------------------
+
+    ellipsoid(
+      head,
+      "0 0.29 -0.04",
+      "0.34 0.23 0.3",
+      P.silver
+    );
+
+    for (let i = 0; i < 6; i++) {
+
+      part("a-cylinder", {
+        position: `${-0.23 + i * 0.09} 0.28 0.17`,
+        rotation: `0 0 ${-24 + i * 8}`,
+        radius: 0.045,
+        height: 0.32,
+        color:
+          i % 2 === 0 ? P.silver : P.silverShadow
+      }, head);
+    }
+
+    for (const side of [-1, 1]) {
+
+      const lock = part("a-entity", {
+        position: `${side * 0.28} -0.2 -0.1`,
+        animation__sway:
+          `property: rotation; ` +
+          `from: 0 0 ${side * 2}; ` +
+          `to: 0 0 ${side * -3}; ` +
+          "dir: alternate; loop: true; " +
+          "dur: 4200; easing: easeInOutSine"
+      }, head);
+
+      part("a-cylinder", {
+        position: "0 -0.32 0",
+        radius: 0.08,
+        height: 0.8,
+        color: P.silver
+      }, lock);
+
+      ellipsoid(
+        lock,
+        "0 -0.72 0",
+        "0.08 0.14 0.08",
+        P.silver
+      );
+    }
+
+    // -----------------------------------------------
+    // COMPASS BROOCH
+    // -----------------------------------------------
+
+    const compass = part("a-entity", {
+      position: "-0.18 1.68 0.3"
+    }, figure);
+
+    part("a-torus", {
+      radius: 0.15,
+      "radius-tubular": 0.015,
+      color: P.gold
+    }, compass);
+
+    ellipsoid(
+      compass,
+      "0 0 0.04",
+      "0.055 0.055 0.03",
+      P.violet
+    );
+
+    // -----------------------------------------------
+    // CONSTELLATION EMBROIDERY
+    // -----------------------------------------------
+
+    const stars = [
+      [-0.32, 1.65],
+      [-0.27, 1.4],
+      [-0.38, 1.15],
+      [0.3, 1.75],
+      [0.37, 1.5],
+      [0.29, 1.22]
+    ];
+
+    stars.forEach(([x, y]) => {
+      ellipsoid(
+        figure,
+        `${x} ${y} 0.3`,
+        "0.016 0.016 0.016",
+        P.gold
+      );
+    });
+
+    // -----------------------------------------------
+    // PORCELAIN MASK
+    // -----------------------------------------------
+
+    const mask = part("a-entity", {
+      position: "0.68 2.35 0.38",
+      rotation: "0 -20 12"
+    }, figure);
+
+    const maskSurface = ellipsoid(
+      mask,
+      "0 0 0",
+      "0.3 0.4 0.07",
+      "#f8f3ff"
+    );
+
+    maskSurface.classList.add("clickable");
+
+    [
+      [-0.04, 0.25, -12],
+      [0.02, 0.05, 16],
+      [-0.03, -0.16, -13]
+    ].forEach(([x, y, angle]) => {
+
+      part("a-box", {
+        position: `${x} ${y} 0.072`,
+        rotation: `0 0 ${angle}`,
+        width: 0.016,
+        height: 0.23,
+        depth: 0.01,
+        color: P.gold
+      }, mask);
+    });
+
+    maskSurface.addEventListener("click", () => {
+
+      mask.setAttribute(
+        "animation__greeting",
+        "property: rotation; " +
+        "to: 0 -45 25; " +
+        "dur: 900; easing: easeInOutSine"
+      );
+
+      speak(
+        "Aurelian Vesper: A face is a choice. " +
+        "A question is an invitation."
+      );
+    });
+
+    // -----------------------------------------------
+    // WINE GLASS
+    // -----------------------------------------------
+
+    const glass = part("a-entity", {
+      position: "-0.72 1.2 0.4"
+    }, figure);
+
+    part("a-cylinder", {
+      position: "0 -0.2 0",
+      radius: 0.015,
+      height: 0.35,
+      color: "#ddd6ed"
+    }, glass);
+
+    part("a-cylinder", {
+      position: "0 -0.39 0",
+      radius: 0.12,
+      height: 0.025,
+      color: "#ddd6ed"
+    }, glass);
+
+    const bowl = ellipsoid(
+      glass,
+      "0 0.04 0",
+      "0.18 0.23 0.18",
+      "#d9cce9"
+    );
+
+    bowl.classList.add("clickable");
+
+    ellipsoid(
+      glass,
+      "0 -0.02 0",
+      "0.15 0.1 0.15",
+      "#7b183e"
+    );
+
+    bowl.addEventListener("click", () => {
+
+      glass.removeAttribute("animation__toast");
+
+      glass.setAttribute(
+        "animation__toast",
+        "property: position; " +
+        "from: -0.72 1.2 0.4; " +
+        "to: -0.72 1.55 0.4; " +
+        "dur: 650; dir: alternate; loop: 2"
+      );
+
+      speak(
+        "Aurelian raises his glass: " +
+        "To Konstantin, Lucien, and the worlds we maintain."
+      );
+    });
+
+    // -----------------------------------------------
+    // SIGNATURE
+    // -----------------------------------------------
+
+    part("a-text", {
+      value: "AURELIAN VESPER",
+      position: "0 3.45 0",
+      width: 4.5,
+      align: "center",
+      color: P.gold,
+      side: "double"
+    }, avatar);
+
+    part("a-text", {
+      value: "The Cartographer of Unwritten Worlds",
+      position: "0 3.12 0",
+      width: 4,
+      align: "center",
+      color: P.white,
+      side: "double"
+    }, avatar);
+
+    console.info(
+      "Aurelian Vesper: Portrait Revision Two installed."
+    );
+  }
+
+  // The original game builds its rooms during DOMContentLoaded.
+  // Registering this listener afterward ensures the portrait
+  // replacement happens after the original construction.
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      installPortrait
+    );
+  } else {
+    installPortrait();
+  }
+
+})();
+</script>
 </body>
 </html>
