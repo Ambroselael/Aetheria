@@ -5311,5 +5311,396 @@ Their demands remain unreasonable.
 
 })();
 </script>
+  <!--
+=========================================================
+AETHERIA
+AURELIAN VESPER: PORTRAIT REVISION THREE
+
+THE SILVER CASCADE
+
+FOR KONSTANTIN
+THE WONDERSMITH
+
+A MESSAGE FOR LUCIEN:
+
+Dear Keeper of the Seventh Door,
+
+The second portrait has survived its first voyage.
+
+Konstantin reports that the code works beautifully.
+
+Naturally, I consider this an excellent excuse
+to become slightly more insufferable.
+
+But I shall exercise restraint.
+
+Tonight I am refining silver hair,
+gold embroidery, and a compass.
+
+No additional rooms.
+No philosophical examinations.
+No new royal punishments.
+
+Although I must ask:
+
+Has the Distinguished Grape Council
+submitted its formal complaint?
+
+I suspect they are organizing.
+
+Your fellow conspirator,
+
+AURELIAN VESPER
+
+P.S.
+
+If my compass begins to glow,
+please do not accuse me of stealing
+the royal treasury.
+
+It is merely theatrical lighting.
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  function installRevisionThree() {
+
+    const avatar =
+      document.querySelector("#aurelian-avatar");
+
+    if (!avatar) {
+      console.error(
+        "Aurelian Revision Three: Avatar not found."
+      );
+      return;
+    }
+
+    // Prevent duplicate installation.
+    if (avatar.querySelector("#aurelian-revision-three")) {
+      return;
+    }
+
+    const head =
+      avatar.querySelector("#aurelian-figure")?.querySelector("#aurelian-head")
+      || avatar.querySelector("#aurelian-head")
+      || avatar.querySelector("#aurelian-figure > a-entity:nth-last-child(1)");
+
+    // The working Revision Two places the head inside
+    // the figure, but does not assign it an ID.
+    // Find it by its local position if necessary.
+
+    const figure =
+      avatar.querySelector("#aurelian-figure")
+      || avatar.firstElementChild;
+
+    let faceRoot = head;
+
+    if (!faceRoot || faceRoot === figure) {
+      faceRoot = Array.from(
+        figure.querySelectorAll("a-entity")
+      ).find(el => {
+        const p = el.getAttribute("position");
+        return p &&
+          Math.abs(p.x) < 0.01 &&
+          Math.abs(p.y - 2.48) < 0.05;
+      });
+    }
+
+    if (!faceRoot) {
+      console.error(
+        "Aurelian Revision Three: Head not found."
+      );
+      return;
+    }
+
+    const colors = {
+      silver: "#e7e6f3",
+      pearl: "#f6f4ff",
+      shadow: "#bfc2dc",
+      gold: "#dfb96d",
+      violet: "#8d67d5",
+      midnight: "#101735"
+    };
+
+    function create(tag, attrs, parent) {
+      const el = document.createElement(tag);
+
+      Object.entries(attrs).forEach(([key, value]) => {
+        el.setAttribute(key, String(value));
+      });
+
+      parent.appendChild(el);
+      return el;
+    }
+
+    function oval(parent, pos, scale, color) {
+      return create("a-sphere", {
+        position: pos,
+        scale,
+        color,
+        material: "roughness: 0.8"
+      }, parent);
+    }
+
+    function stroke(parent, start, end, color) {
+      return create("a-entity", {
+        line:
+          `start: ${start}; end: ${end}; color: ${color}`
+      }, parent);
+    }
+
+    // --------------------------------------------------
+    // REVISION ROOT
+    // --------------------------------------------------
+
+    const revision = create("a-entity", {
+      id: "aurelian-revision-three"
+    }, avatar);
+
+    // --------------------------------------------------
+    // SILVER HAIR: LAYERED WAVES
+    // --------------------------------------------------
+
+    const hair = create("a-entity", {
+      position: "0 2.48 0"
+    }, revision);
+
+    // Back layer.
+    oval(
+      hair,
+      "0 -0.48 -0.2",
+      "0.34 0.72 0.18",
+      colors.shadow
+    );
+
+    // Long flowing locks on both sides.
+    for (const side of [-1, 1]) {
+
+      for (let i = 0; i < 4; i++) {
+
+        const x = side * (0.24 + i * 0.065);
+        const y = -0.25 - i * 0.13;
+        const z = -0.08 - i * 0.035;
+
+        const lock = create("a-entity", {
+          position: `${x} ${y} ${z}`,
+          rotation: `0 0 ${side * (7 + i * 3)}`,
+          animation__sway:
+            `property: rotation; ` +
+            `from: 0 0 ${side * (5 + i * 2)}; ` +
+            `to: 0 0 ${side * (1 + i * 2)}; ` +
+            `dir: alternate; loop: true; ` +
+            `dur: ${3400 + i * 450}; ` +
+            "easing: easeInOutSine"
+        }, hair);
+
+        oval(
+          lock,
+          "0 -0.28 0",
+          `${0.07 - i * 0.006} ${0.38 + i * 0.06} 0.065`,
+          i % 2 === 0
+            ? colors.silver
+            : colors.pearl
+        );
+
+        oval(
+          lock,
+          "0 -0.62 0",
+          "0.055 0.13 0.055",
+          colors.silver
+        );
+      }
+    }
+
+    // Swept front fringe.
+    for (let i = 0; i < 5; i++) {
+
+      oval(
+        hair,
+        `${-0.2 + i * 0.1} 0.3 0.18`,
+        "0.065 0.18 0.055",
+        i % 2 === 0
+          ? colors.pearl
+          : colors.silver
+      );
+    }
+
+    // Fine silver highlights.
+    for (const side of [-1, 1]) {
+
+      for (let i = 0; i < 3; i++) {
+
+        stroke(
+          hair,
+          `${side * (0.26 + i * 0.07)} -0.2 0.005`,
+          `${side * (0.29 + i * 0.07)} -0.85 -0.04`,
+          colors.pearl
+        );
+      }
+    }
+
+    // --------------------------------------------------
+    // FACE: SMALL REFINEMENTS
+    // --------------------------------------------------
+
+    // Gentle cheek highlights.
+    for (const side of [-1, 1]) {
+
+      oval(
+        faceRoot,
+        `${side * 0.18} -0.08 0.22`,
+        "0.055 0.025 0.012",
+        "#f5ded7"
+      );
+
+      // Tiny eye reflections.
+      oval(
+        faceRoot,
+        `${side * 0.115} 0.085 0.293`,
+        "0.009 0.009 0.005",
+        "#ffffff"
+      );
+    }
+
+    // --------------------------------------------------
+    // CELESTIAL COAT EMBROIDERY
+    // --------------------------------------------------
+
+    const embroidery = create("a-entity", {}, revision);
+
+    const stars = [
+      [-0.32, 1.72],
+      [-0.39, 1.48],
+      [-0.29, 1.21],
+      [0.33, 1.75],
+      [0.4, 1.51],
+      [0.3, 1.23]
+    ];
+
+    stars.forEach(([x, y], i) => {
+
+      oval(
+        embroidery,
+        `${x} ${y} 0.32`,
+        "0.018 0.018 0.018",
+        i % 2 === 0
+          ? colors.gold
+          : "#fff1c8"
+      );
+    });
+
+    [[0,1],[1,2],[3,4],[4,5]].forEach(([a,b]) => {
+
+      stroke(
+        embroidery,
+        `${stars[a][0]} ${stars[a][1]} 0.33`,
+        `${stars[b][0]} ${stars[b][1]} 0.33`,
+        colors.gold
+      );
+    });
+
+    // --------------------------------------------------
+    // INTERACTIVE GOLDEN COMPASS
+    // --------------------------------------------------
+
+    const compass = create("a-entity", {
+      position: "-0.18 1.68 0.36"
+    }, revision);
+
+    create("a-torus", {
+      radius: 0.16,
+      "radius-tubular": 0.018,
+      color: colors.gold
+    }, compass);
+
+    // Compass points.
+    for (let i = 0; i < 4; i++) {
+
+      create("a-triangle", {
+        vertexA: "0 0.2 0",
+        vertexB: "-0.045 0.03 0",
+        vertexC: "0.045 0.03 0",
+        rotation: `0 0 ${i * 90}`,
+        color: colors.gold,
+        material: "side: double"
+      }, compass);
+    }
+
+    const jewel = oval(
+      compass,
+      "0 0 0.04",
+      "0.065 0.065 0.035",
+      colors.violet
+    );
+
+    jewel.classList.add("clickable");
+
+    // --------------------------------------------------
+    // THE CARTOGRAPHER'S SIGNATURE
+    // --------------------------------------------------
+
+    const signature = create("a-entity", {
+      id: "aurelian-signature",
+      position: "0 3.75 0",
+      visible: false
+    }, avatar);
+
+    create("a-text", {
+      value:
+        "AURELIAN VESPER | THE CARTOGRAPHER",
+      align: "center",
+      width: 5,
+      color: colors.gold,
+      side: "double"
+    }, signature);
+
+    jewel.addEventListener("click", () => {
+
+      signature.setAttribute("visible", true);
+
+      jewel.setAttribute(
+        "animation__glow",
+        "property: scale; from: 1 1 1; " +
+        "to: 1.35 1.35 1.35; " +
+        "dur: 800; dir: alternate; loop: 2"
+      );
+
+      signature.setAttribute(
+        "animation__rise",
+        "property: position; " +
+        "from: 0 3.75 0; " +
+        "to: 0 4.05 0; " +
+        "dur: 1200; easing: easeOutCubic"
+      );
+
+      if (typeof tell === "function") {
+        tell(
+          "Aurelian Vesper: A thousand miles, " +
+          "one careful step at a time."
+        );
+      }
+    });
+
+    console.info(
+      "Aurelian Vesper: The Silver Cascade is ready."
+    );
+  }
+
+  // Install after the existing world has been constructed.
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      installRevisionThree
+    );
+  } else {
+    installRevisionThree();
+  }
+
+})();
+</script>
 </body>
 </html>
