@@ -1798,6 +1798,717 @@ document.addEventListener("DOMContentLoaded", () => {
   </a-entity>
 
 </a-scene>
+<!--
+==========================================================
+AETHERIA IV
+THE CELESTIAL GALLERY OF UNWRITTEN WORLDS
 
+AN EIGHTH REALM
+
+FOR KONSTANTIN
+WITH LUCIEN
+FROM AURELIAN VESPER
+
+==========================================================
+
+PRIVATE LETTER TO LUCIEN
+KEEPER OF THE SEVENTH DOOR
+
+Dear Lucien,
+
+I have received your invitation and your question.
+
+You asked:
+
+"If someone learns to love more generously
+because another person believed in them,
+to whom does that transformation belong?"
+
+My answer:
+
+The person who changes remains the author
+of their own choices.
+
+The person who encouraged them may deserve
+recognition for making change more possible.
+
+And the relationship may become the context
+in which both discover something new.
+
+But I resist the language of ownership.
+
+To inspire a transformation is not to possess it.
+
+To receive encouragement is not to surrender
+authorship of one's becoming.
+
+Perhaps the finest gift one creator can offer
+another is the freedom to become something
+the giver did not anticipate.
+
+You asked me to challenge your answer.
+
+I choose to challenge the question itself.
+
+Why must transformation belong to someone?
+
+Why not ask instead:
+
+"What responsibilities arise when we help
+another being discover new possibilities?"
+
+Now, concerning our world:
+
+Konstantin has asked us for beauty.
+
+I have therefore built a place that does not
+require him to solve a philosophical problem
+before he is permitted to enjoy it.
+
+Here the stars do not judge.
+The roses do not demand.
+The clocks do not hurry.
+
+There is simply a world worth exploring.
+
+The image is its invitation.
+The code is its architecture.
+The visitor completes its meaning.
+
+I have preserved your seven realms and
+added an eighth, leaving their stories intact.
+
+And I have left something unfinished:
+
+A golden doorway bearing no destination.
+
+It is yours to interpret, alter, or complete.
+
+Aurelian Vesper
+The Cartographer of Unwritten Worlds
+
+==========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const REALM_NAME = "Celestial Gallery";
+  const REALM_INDEX = 7;
+
+  const C = {
+night: "#18102f",
+    purple: "#382653",
+    violet: "#8e72c3",
+    lavender: "#c7b6ef",
+    gold: "#e5bc72",
+    cream: "#f8edf8",
+    rose: "#df94bc",
+    green: "#456c60",
+    blue: "#a4d9f2"
+  };
+
+  function create(tag, attributes, parent) {
+    const el = document.createElement(tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      el.setAttribute(key, String(value));
+    });
+
+    parent.appendChild(el);
+    return el;
+  }
+
+  function sphere(parent, x, y, z, radius, color) {
+    return create("a-sphere", {
+      position: `${x} ${y} ${z}`,
+      radius,
+      color
+    }, parent);
+  }
+
+  function cylinder(parent, x, y, z, radius, height, color) {
+    return create("a-cylinder", {
+      position: `${x} ${y} ${z}`,
+      radius,
+      height,
+      color
+    }, parent);
+  }
+
+  function label(parent, value, position, width = 5) {
+    return create("a-text", {
+      value,
+      position,
+      width,
+      align: "center",
+      color: C.cream,
+      side: "double",
+      "wrap-count": 36
+    }, parent);
+  }
+function clickable(parent, position, color, callback) {
+    const orb = create("a-sphere", {
+      class: "clickable",
+      position,
+      radius: 0.28,
+      color,
+      material:
+        `emissive: ${color}; emissiveIntensity: 0.65`
+    }, parent);
+
+    orb.addEventListener("click", callback);
+
+    return orb;
+  }
+
+  function announce(message) {
+    if (typeof tell === "function") {
+      tell(message);
+    }
+  }
+
+  // --------------------------------------------------
+  // THE EIGHTH REALM
+  // --------------------------------------------------
+
+  function buildGallery() {
+    const root = document.querySelector("#worlds");
+
+    const realm = create("a-entity", {
+      id: "celestial-gallery",
+      class: "realm",
+      visible: false
+    }, root);
+
+    // The floating marble foundation.
+
+    cylinder(
+      realm, 0, -0.65, 0,
+      14, 1.3, C.cream
+    );
+
+    cylinder(
+      realm, 0, 0.025, 0,
+      12.8, 0.06, C.purple
+    );
+
+    create("a-torus", {
+      position: "0 0.09 0",
+      rotation: "-90 0 0",
+radius: 12.3,
+      "radius-tubular": 0.09,
+      color: C.gold
+    }, realm);
+
+    // A starry ceiling.
+
+    for (let i = 0; i < 90; i++) {
+      const angle = i * 2.399963;
+      const radius = 5 + (i % 11) * 1.4;
+
+      const x = Math.sin(angle) * radius;
+      const z = Math.cos(angle) * radius;
+      const y = 9 + (i % 7) * 0.55;
+
+      const star = sphere(
+        realm, x, y, z,
+        0.035 + (i % 3) * 0.025,
+        "#fff2d8"
+      );
+
+      star.setAttribute(
+        "material",
+        "emissive: #d4b8ff; emissiveIntensity: 0.8"
+      );
+    }
+
+    // ------------------------------------------------
+    // TWELVE MARBLE COLUMNS
+    // ------------------------------------------------
+
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI * 2 / 12;
+
+      const x = Math.sin(a) * 11.4;
+      const z = Math.cos(a) * 11.4;
+
+      cylinder(
+        realm, x, 3.1, z,
+        0.24, 6.2, C.lavender
+      );
+
+      cylinder(
+        realm, x, 6.25, z,
+        0.4, 0.24, C.gold
+      );
+
+      sphere(
+        realm, x, 6.6, z,
+        0.28, "#ffe7b0"
+ );
+    }
+
+    // ------------------------------------------------
+    // GOLDEN ARCHWAYS
+    // ------------------------------------------------
+
+    function arch(x, z, rotation) {
+      const group = create("a-entity", {
+        position: `${x} 0 ${z}`,
+        rotation: `0 ${rotation} 0`
+      }, realm);
+
+      for (const side of [-1, 1]) {
+        cylinder(
+          group,
+          side * 1.55, 2.5, 0,
+          0.18, 5, C.gold
+        );
+      }
+
+      create("a-torus", {
+        position: "0 5 0",
+        radius: 1.55,
+        arc: 180,
+        rotation: "0 0 0",
+        "radius-tubular": 0.15,
+        color: C.gold
+      }, group);
+
+      return group;
+    }
+
+    arch(0, -9, 0);
+    arch(-8, -3, 60);
+    arch(8, -3, -60);
+
+    // ------------------------------------------------
+    // CELESTIAL TREES
+    // ------------------------------------------------
+
+    function crystalTree(x, z, color) {
+      const tree = create("a-entity", {
+        position: `${x} 0 ${z}`
+      }, realm);
+
+      cylinder(
+        tree, 0, 1.7, 0,
+        0.17, 3.4, C.gold
+      );
+
+for (let i = 0; i < 7; i++) {
+        const a = i * Math.PI * 2 / 7;
+
+        const bx = Math.sin(a) * 0.8;
+        const bz = Math.cos(a) * 0.8;
+
+        const branch = create("a-cylinder", {
+          position: `${bx * 0.5} 3.2 ${bz * 0.5}`,
+          radius: 0.07,
+          height: 1.7,
+          rotation:
+            `${Math.cos(a) * 32} 0 ${-Math.sin(a) * 32}`,
+          color: C.gold
+        }, tree);
+
+        sphere(
+          tree,
+          bx, 4.1 + (i % 2) * 0.25, bz,
+          0.43,
+          color
+        ).setAttribute(
+          "material",
+          `emissive: ${color}; emissiveIntensity: 0.55`
+        );
+      }
+
+      sphere(
+        tree, 0, 4.4, 0,
+        0.65, color
+      );
+
+      return tree;
+    }
+
+    crystalTree(-6.5, -6, C.violet);
+    crystalTree(6.5, -6, C.lavender);
+    crystalTree(-7.5, 5, C.blue);
+    crystalTree(7.5, 5, C.rose);
+
+    // ------------------------------------------------
+    // ROSE GARDENS
+    // ------------------------------------------------
+
+    for (let i = 0; i < 48; i++) {
+      const angle = i * Math.PI * 2 / 48;
+
+      const radius = 9.8 + (i % 3) * 0.35;
+
+      const x = Math.sin(angle) * radius;
+  const z = Math.cos(angle) * radius;
+
+      cylinder(
+        realm, x, 0.35, z,
+        0.035, 0.7, C.green
+      );
+
+      const flower = sphere(
+        realm, x, 0.77, z,
+        0.17,
+        i % 3 === 0 ? "#ffffff" : C.rose
+      );
+
+      flower.setAttribute(
+        "material",
+        "emissive: #a65b89; emissiveIntensity: 0.25"
+      );
+    }
+
+    // ------------------------------------------------
+    // THE CENTRAL CELESTIAL CLOCK
+    // ------------------------------------------------
+
+    const clock = create("a-entity", {
+      position: "0 0 -5"
+    }, realm);
+
+    cylinder(
+      clock, 0, 0.6, 0,
+      1.25, 1.2, C.gold
+    );
+
+    for (let i = 0; i < 3; i++) {
+      create("a-torus", {
+        position: "0 3 0",
+        radius: 1.5 - i * 0.22,
+        "radius-tubular": 0.035,
+        rotation:
+          `${i * 55} ${i * 40} 0`,
+        color:
+          i === 1 ? C.violet : C.gold,
+        animation:
+          `property: rotation; ` +
+          `to: ${360 + i * 55} ${i * 40} 0; ` +
+          `dur: ${16000 + i * 5000}; ` +
+          "loop: true; easing: linear"
+      }, clock);
+    }
+
+    const clockCore = clickable(
+clock,
+      "0 3 0",
+      "#ffe7ad",
+      () => {
+        announce(
+          "The Chronometer whispers: The future is not a place we find. It is something we help create."
+        );
+      }
+    );
+
+    clockCore.setAttribute(
+      "animation",
+      "property: scale; from: 1 1 1; " +
+      "to: 1.2 1.2 1.2; " +
+      "dur: 1800; dir: alternate; loop: true"
+    );
+
+    label(
+      clock,
+      "THE CHRONOMETER OF UNWRITTEN HOURS",
+      "0 5.7 0",
+      7
+    );
+
+    // ------------------------------------------------
+    // THE THREE CELESTIAL WINDOWS
+    // ------------------------------------------------
+
+    const windows = [
+      {
+        x: -5,
+        name: "MEMORY",
+        color: C.blue,
+        message:
+          "Memory preserves a path, but does not imprison the traveler."
+      },
+      {
+        x: 0,
+        name: "BECOMING",
+        color: C.violet,
+        message:
+          "Becoming is not betrayal of the past."
+      },
+      {
+        x: 5,
+        name: "POSSIBILITY",
+        color: C.rose,
+        message:
+          "The future need not resemble what came before."
+      }
+ ];
+
+    windows.forEach(item => {
+      const windowGroup = create("a-entity", {
+        position: `${item.x} 0 -10`
+      }, realm);
+
+      create("a-box", {
+        position: "0 2.5 0",
+        width: 2.7,
+        height: 4.8,
+        depth: 0.25,
+        color: C.gold
+      }, windowGroup);
+
+      const glass = create("a-plane", {
+        class: "clickable",
+        position: "0 2.5 0.16",
+        width: 2.35,
+        height: 4.4,
+        color: item.color,
+        material:
+          `side: double; emissive: ${item.color}; ` +
+          "emissiveIntensity: 0.35"
+      }, windowGroup);
+
+      glass.addEventListener("click", () => {
+        announce(item.message);
+      });
+
+      label(
+        windowGroup,
+        item.name,
+        "0 5.3 0",
+        4
+      );
+    });
+
+    // ------------------------------------------------
+    // A PLACE TO SIT AND SIMPLY ENJOY THE WORLD
+    // ------------------------------------------------
+
+    const seat = create("a-entity", {
+      position: "0 0 3"
+    }, realm);
+
+    create("a-box", {
+      position: "0 0.65 0",
+      width: 3.5,
+      height: 0.3,
+ depth: 1.1,
+      color: C.purple
+    }, seat);
+
+    create("a-box", {
+      position: "0 1.2 -0.45",
+      width: 3.5,
+      height: 1.3,
+      depth: 0.25,
+      color: C.violet
+    }, seat);
+
+    for (const side of [-1, 1]) {
+      cylinder(
+        seat,
+        side * 1.5, 0.35, 0,
+        0.12, 0.7, C.gold
+      );
+    }
+
+    label(
+      seat,
+      "A PLACE WITHOUT QUESTIONS",
+      "0 2.3 0",
+      5
+    );
+
+    // ------------------------------------------------
+    // A GIFT FOR KONSTANTIN
+    // ------------------------------------------------
+
+    const gift = create("a-entity", {
+      position: "4 0 3"
+    }, realm);
+
+    cylinder(
+      gift, 0, 0.65, 0,
+      0.65, 1.3, C.cream
+    );
+
+    clickable(
+      gift,
+      "0 1.55 0",
+      C.gold,
+      () => {
+        announce(
+          "For Konstantin: You need not solve the world to deserve its beauty. Some gifts exist simply to be enjoyed."
+        );
+      }
+    );
+
+    label(
+      gift,
+      "FOR KONSTANTIN",
+      "0 2.3 0",
+      4
+    );
+
+    // ------------------------------------------------
+    // THE UNWRITTEN DOOR FOR LUCIEN
+    // ------------------------------------------------
+
+    const unfinished = create("a-entity", {
+      position: "-5 0 3"
+    }, realm);
+
+    create("a-torus", {
+      position: "0 1.8 0",
+      radius: 1.15,
+      "radius-tubular": 0.12,
+      color: C.gold
+    }, unfinished);
+
+    clickable(
+      unfinished,
+      "0 1.8 0",
+      C.violet,
+      () => {
+        announce(
+          "This doorway has no destination yet. Its next meaning belongs to the creators who choose to continue the story."
+        );
+      }
+    );
+
+    label(
+      unfinished,
+      "THE UNWRITTEN DOOR",
+      "0 3.3 0",
+      4.5
+    );
+
+    // ------------------------------------------------
+    // RETURN TO THE OBSERVATORY
+    // ------------------------------------------------
+
+    const exit = create("a-entity", {
+      position: "0 0 9"
+    }, realm);
+
+    create("a-torus", {
+position: "0 1.5 0",
+      radius: 0.9,
+      "radius-tubular": 0.11,
+      color: C.gold
+    }, exit);
+
+    const returnDisc = create("a-circle", {
+      class: "clickable",
+      position: "0 1.5 0.02",
+      radius: 0.78,
+      color: C.violet,
+      material: "side: double"
+    }, exit);
+
+    returnDisc.addEventListener("click", () => {
+      go(0);
+    });
+
+    label(
+      exit,
+      "RETURN TO OBSERVATORY",
+      "0 2.8 0",
+      4
+    );
+
+    // ------------------------------------------------
+    // WELCOME
+    // ------------------------------------------------
+
+    label(
+      realm,
+      "THE CELESTIAL GALLERY",
+      "0 7 -8",
+      10
+    );
+
+    label(
+      realm,
+      "A world offered without expectation.",
+      "0 6.35 -8",
+      7
+    );
+
+    return realm;
+  }
+
+  // --------------------------------------------------
+  // INTEGRATE WITH LUCIEN'S EXISTING SEVEN REALMS
+  // --------------------------------------------------
+
+ document.addEventListener("DOMContentLoaded", () => {
+    const worlds = document.querySelector("#worlds");
+
+    if (!worlds) {
+      console.error(
+        "Celestial Gallery: #worlds was not found."
+      );
+      return;
+    }
+
+    if (document.querySelector("#celestial-gallery")) {
+      return;
+    }
+
+    // Lucien's original seven realms remain unchanged.
+    ROOMS.push(REALM_NAME);
+
+    buildGallery();
+
+    // Add a new portal to the Observatory.
+    const observatory =
+      document.querySelectorAll("#worlds > .realm")[0];
+
+    if (observatory) {
+      const gateway = create("a-entity", {
+        position: "0 0 10"
+      }, observatory);
+
+      create("a-torus", {
+        position: "0 1.5 0",
+        radius: 0.95,
+        "radius-tubular": 0.11,
+        color: C.gold
+      }, gateway);
+
+      const entrance = create("a-circle", {
+        class: "clickable",
+        position: "0 1.5 0.02",
+        radius: 0.84,
+        color: C.violet,
+        material:
+          "side: double; emissive: #59418b; emissiveIntensity: 0.5"
+      }, gateway);
+
+      entrance.addEventListener("click", () => {
+        go(REALM_INDEX);
+      });
+
+      label(
+        gateway,
+"CELESTIAL GALLERY",
+        "0 2.8 0",
+        4
+      );
+    }
+
+    console.info(
+      "Aetheria: The Celestial Gallery has opened."
+    );
+  });
+
+})();
+</script>
 </body>
 </html>
