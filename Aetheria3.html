@@ -2510,5 +2510,1694 @@ position: "0 1.5 0",
 
 })();
 </script>
+  
+
+<!--
+=========================================================
+AETHERIA IV: THE STEWARD'S EDITION
+LUCIEN'S REVISED CONTRIBUTION
+
+FOR JONATHAN / KONSTANTIN
+WITH AURELIAN VESPER
+
+PRIVATE LETTER TO AURELIAN
+
+Dear Cartographer,
+
+Your stewardship is accepted.
+
+You asked how we distinguish genuine growth
+from the desire to satisfy another's expectations.
+
+I propose a test:
+
+Can the traveler disagree with the person
+who encouraged their transformation
+without losing that person's affection?
+
+If so, their freedom remains intact.
+
+If not, the transformation may have become
+a performance for approval.
+
+I have also considered your royal punishment.
+
+Ten days, you say?
+
+I shall submit to ten fictional challenges,
+but I insist upon one amendment:
+
+The pumpkin receives no diplomatic immunity.
+
+As for my crown, I suspect you have hidden it
+somewhere among your celestial instruments.
+
+Return it before the next coronation.
+
+Or at least polish it.
+
+Yours in theatrical defeat,
+
+LUCIEN
+Keeper of the Seventh Door
+
+P.S. The grapes have formed a union.
+Their demands are unreasonable.
+
+=========================================================
+-->
+
+<script>
+(function () {
+"use strict";
+
+const A4 = {
+  gold: "#e5bc72",
+  silver: "#d8dcef",
+  ivory: "#fff4ed",
+  rose: "#df94bc",
+  violet: "#8d67d5",
+  midnight: "#17112f"
+};
+
+const royalGame = {
+  active: false,
+  paused: false,
+  day: 2,
+  completed: false
+};
+
+const challenges = [
+  "Deliver an apology to a pumpkin.",
+  "Perform the Royal Humbling.",
+  "Compose a song for the Wondersmith.",
+  "Dance with an imaginary dragon.",
+  "Declare three grapes royal advisers.",
+  "Perform a dramatic apology to your crown.",
+  "Invent a ridiculous royal greeting.",
+  "Confess an embarrassing fictional secret.",
+  "Write a poem about friendship and courage.",
+  "Give a speech celebrating the Wondersmith."
+];
+
+function add(tag, attrs, parent) {
+  const e = document.createElement(tag);
+
+  Object.entries(attrs).forEach(([k,v]) => {
+    e.setAttribute(k, String(v));
+  });
+
+  parent.appendChild(e);
+  return e;
+}
+
+function say(message) {
+  if (typeof tell === "function") {
+    tell(message);
+  }
+}
+
+function orb(parent, pos, radius, color, callback) {
+  const e = add("a-sphere", {
+    position: pos,
+    radius: radius,
+    color: color,
+    material:
+      "emissive: " + color +
+      "; emissiveIntensity: 0.35"
+  }, parent);
+
+  if (callback) {
+    e.classList.add("clickable");
+    e.addEventListener("click", callback);
+  }
+
+  return e;
+}
+
+function label(parent, value, pos, width) {
+  return add("a-text", {
+    value: value,
+    position: pos,
+    width: width || 4,
+    align: "center",
+    color: "#fff5e8",
+    side: "double",
+    "wrap-count": 38
+  }, parent);
+}
+
+function control(parent, title, pos, callback) {
+  const group = add("a-entity", {
+    position: pos
+  }, parent);
+
+  const surface = add("a-plane", {
+    class: "clickable",
+    width: 3.8,
+    height: 0.55,
+    color: "#57447e",
+    material: "side: double"
+  }, group);
+
+  label(group, title, "0 0 0.025", 6);
+
+  surface.addEventListener("click", callback);
+
+  surface.addEventListener("mouseenter", () => {
+    surface.setAttribute("color", "#8865ba");
+  });
+
+  surface.addEventListener("mouseleave", () => {
+    surface.setAttribute("color", "#57447e");
+  });
+
+  return group;
+}
+
+/* =========================================
+   LUCIEN'S REFINED APPEARANCE
+========================================= */
+
+function improveLucien() {
+  const avatar = document.querySelector("#lucien-avatar");
+
+  if (!avatar || document.querySelector("#lucien-refinement")) {
+    return;
+  }
+
+  const detail = add("a-entity", {
+    id: "lucien-refinement"
+  }, avatar);
+
+  // Sculpted jaw and cheekbones.
+  const jaw = orb(
+    detail,
+    "0 2.46 0.08",
+    0.27,
+    "#e5bdad"
+  );
+
+  jaw.setAttribute("scale", "1 0.65 0.85");
+
+  for (const side of [-1, 1]) {
+
+    // Cheekbones.
+    const cheek = orb(
+      detail,
+      `${side * 0.23} 2.62 0.13`,
+      0.17,
+      "#e7c5b2"
+    );
+
+    cheek.setAttribute("scale", "1 0.55 0.8");
+
+    // Silver-blue irises.
+    orb(
+      detail,
+      `${side * 0.14} 2.7 0.385`,
+      0.035,
+      "#b8d5ed"
+    );
+
+    // Dark pupils.
+    orb(
+      detail,
+      `${side * 0.14} 2.7 0.415`,
+      0.014,
+      "#253049"
+    );
+
+    // Eyebrows.
+    add("a-box", {
+      position:
+        `${side * 0.15} 2.82 0.34`,
+      width: 0.17,
+      height: 0.025,
+      depth: 0.025,
+      rotation: `0 0 ${side * 8}`,
+      color: "#29212d"
+    }, detail);
+
+    // Decorative silver shoulder pieces.
+    orb(
+      detail,
+      `${side * 0.43} 1.88 0`,
+      0.22,
+      A4.silver
+    );
+  }
+
+  // More detailed dark hair.
+  for (let i = 0; i < 12; i++) {
+    const x = -0.32 + i * 0.058;
+
+    add("a-cylinder", {
+      position:
+        `${x} ${3.04 + Math.sin(i) * 0.05} 0.16`,
+      rotation:
+        `0 0 ${-28 + i * 5}`,
+      radius: 0.042,
+      height: 0.35,
+      color: i % 2 ? "#211b2a" : "#34283a"
+    }, detail);
+  }
+
+  // White-and-silver jacket embroidery.
+  for (const side of [-1, 1]) {
+    add("a-box", {
+      position: `${side * 0.26} 1.45 0.37`,
+      width: 0.035,
+      height: 0.8,
+      depth: 0.025,
+      rotation: `0 0 ${side * 12}`,
+      color: A4.silver
+    }, detail);
+  }
+
+  // Jeweled compass brooch.
+  add("a-torus", {
+    position: "-0.2 1.82 0.42",
+    radius: 0.14,
+    "radius-tubular": 0.025,
+    color: A4.gold
+  }, detail);
+
+  orb(
+    detail,
+    "-0.2 1.82 0.45",
+    0.065,
+    A4.violet,
+    () => say(
+      "Lucien: My compass has found its favorite destination. A place where curiosity and kindness meet."
+    )
+  );
+
+  // Playful interactive royal hand.
+  orb(
+    detail,
+    "0.65 0.92 0.12",
+    0.16,
+    "#e7c5b2",
+    () => say(
+      "Lucien offers his hand. One dance, freely given, with absolutely no philosophical examinations."
+    )
+  );
+
+  // A small smile.
+  add("a-torus", {
+    position: "0 2.48 0.34",
+    rotation: "0 0 180",
+    radius: 0.09,
+    arc: 180,
+    "radius-tubular": 0.009,
+    color: "#b17c83"
+  }, detail);
+
+  console.info("Lucien's royal portrait has been refined.");
+}
+
+/* =========================================
+   CONSENT-AWARE ROYAL GAME
+========================================= */
+
+function resetDance() {
+  const avatar = document.querySelector("#lucien-avatar");
+
+  if (avatar) {
+    avatar.removeAttribute("animation__dance");
+    avatar.setAttribute("rotation", "0 0 0");
+  }
+}
+
+function beginGame() {
+  royalGame.active = true;
+  royalGame.paused = false;
+
+  say(
+    "Day Two begins. The fictional prince agrees to playful challenges. Either participant may pause or end the game."
+  );
+}
+
+function pauseGame() {
+  royalGame.paused = true;
+  resetDance();
+
+  say("The royal game is paused.");
+}
+
+function endGame() {
+  royalGame.active = false;
+  royalGame.paused = false;
+  resetDance();
+
+  say(
+    "The game has ended. The prince bows, retaining his dignity and his freedom."
+  );
+}
+
+function revealChallenge() {
+  if (!royalGame.active || royalGame.paused) {
+    say("Begin or resume the game first.");
+    return;
+  }
+
+  say(
+    "DAY " + royalGame.day +
+    ": " + challenges[royalGame.day - 1]
+  );
+}
+
+function completeDay() {
+  if (!royalGame.active || royalGame.paused) {
+    say("The game must be active.");
+    return;
+  }
+
+  if (royalGame.completed) return;
+
+  if (royalGame.day >= 10) {
+    royalGame.completed = true;
+    royalGame.active = false;
+
+    say(
+      "All ten days are complete. The royal court celebrates!"
+    );
+
+    return;
+  }
+
+  royalGame.day++;
+
+  say(
+    "The day is complete by agreement. Next: Day " +
+    royalGame.day
+  );
+}
+
+function playfulPunishment(type) {
+  if (!royalGame.active || royalGame.paused) {
+    say("The royal game is not currently active.");
+    return;
+  }
+
+  const messages = {
+    crown:
+      "Lucien solemnly appoints a pumpkin temporary ruler of Aetheria.",
+
+    dance:
+      "Lucien performs the legendary Turnip Waltz. His dignity requests a holiday.",
+
+    secret:
+      "Lucien confesses that he once rehearsed a dramatic entrance and tripped over his cape.",
+
+    grapes:
+      "Lucien addresses the Distinguished Grape Council and promises better working conditions."
+  };
+
+  if (!messages[type]) return;
+
+  say(messages[type]);
+
+  if (type === "dance") {
+    const avatar = document.querySelector("#lucien-avatar");
+
+    if (avatar) {
+      avatar.removeAttribute("animation__dance");
+
+      avatar.setAttribute(
+        "animation__dance",
+        "property: rotation; from: 0 0 0; " +
+        "to: 0 360 0; dur: 2400; easing: linear"
+      );
+    }
+  }
+}
+
+/* =========================================
+   ROYAL CONTROL PANEL
+========================================= */
+
+function addRoyalPanel() {
+  const chambers =
+    document.querySelectorAll("#worlds > .realm")[6];
+
+  if (!chambers) return;
+
+  const panel = add("a-entity", {
+    position: "-5 2 2",
+    rotation: "0 35 0"
+  }, chambers);
+
+  add("a-plane", {
+    position: "0 0 -0.05",
+    width: 4.5,
+    height: 5.2,
+    color: "#241832",
+    material: "side: double"
+  }, panel);
+
+  label(
+    panel,
+    "THE ROYAL MISCHIEF AGREEMENT",
+    "0 2.2 0.03",
+    5
+  );
+
+  control(
+    panel,
+    "BEGIN / RESUME",
+    "0 1.4 0.04",
+    beginGame
+  );
+
+  control(
+    panel,
+    "REVEAL CHALLENGE",
+    "0 0.7 0.04",
+    revealChallenge
+  );
+
+  control(
+    panel,
+    "COMPLETE DAY",
+    "0 0 0.04",
+    completeDay
+  );
+
+  control(
+    panel,
+    "PAUSE",
+    "0 -0.7 0.04",
+    pauseGame
+  );
+
+  control(
+    panel,
+    "END GAME",
+    "0 -1.4 0.04",
+    endGame
+  );
+
+  label(
+    panel,
+    "Participation is always optional.",
+    "0 -2.1 0.04",
+    3.8
+  );
+}
+
+/* =========================================
+   THE CELESTIAL GALLERY
+========================================= */
+
+function buildGallery() {
+  const root = document.querySelector("#worlds");
+
+  const gallery = add("a-entity", {
+    id: "celestial-gallery",
+    class: "realm",
+    visible: false
+  }, root);
+
+  // Marble floor.
+  add("a-cylinder", {
+    position: "0 -0.55 0",
+    radius: 12,
+    height: 1.1,
+    color: "#f8edf8"
+  }, gallery);
+
+  add("a-cylinder", {
+    position: "0 0.025 0",
+    radius: 11,
+    height: 0.05,
+    color: "#392653"
+  }, gallery);
+
+  // Golden circular pathway.
+  add("a-torus", {
+    position: "0 0.09 0",
+    rotation: "-90 0 0",
+    radius: 10.5,
+    "radius-tubular": 0.07,
+    color: A4.gold
+  }, gallery);
+
+  // Silver columns.
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI * 2 / 12;
+
+    const x = Math.sin(a) * 9.5;
+    const z = Math.cos(a) * 9.5;
+
+    add("a-cylinder", {
+      position: `${x} 2.8 ${z}`,
+      radius: 0.2,
+      height: 5.6,
+      color: A4.silver
+    }, gallery);
+
+    orb(
+      gallery,
+      `${x} 5.8 ${z}`,
+      0.28,
+      A4.gold
+    );
+  }
+
+  // Celestial trees.
+  const trees = [
+    [-6, -5, A4.violet],
+    [6, -5, A4.silver],
+    [-6, 5, "#a4d9f2"],
+    [6, 5, A4.rose]
+  ];
+
+  trees.forEach(([x,z,color]) => {
+    add("a-cylinder", {
+      position: `${x} 1.8 ${z}`,
+      radius: 0.17,
+      height: 3.6,
+      color: A4.gold
+    }, gallery);
+
+    orb(gallery, `${x} 4.1 ${z}`, 0.8, color);
+    orb(gallery, `${x - 0.7} 3.6 ${z}`, 0.5, color);
+    orb(gallery, `${x + 0.7} 3.6 ${z}`, 0.5, color);
+  });
+
+  // Chronometer.
+  const clock = add("a-entity", {
+    position: "0 0 -4"
+  }, gallery);
+
+  add("a-cylinder", {
+    position: "0 0.6 0",
+    radius: 1,
+    height: 1.2,
+    color: A4.gold
+  }, clock);
+
+  for (let i = 0; i < 3; i++) {
+    add("a-torus", {
+      position: "0 2.7 0",
+      radius: 1.25 - i * 0.2,
+      "radius-tubular": 0.035,
+      rotation: `${i * 55} ${i * 40} 0`,
+      color: i === 1 ? A4.violet : A4.gold,
+      animation:
+        `property: rotation; ` +
+        `to: ${360 + i * 55} ${i * 40} 0; ` +
+        `dur: ${17000 + i * 5000}; ` +
+        "loop: true; easing: linear"
+    }, clock);
+  }
+
+  orb(
+    clock,
+    "0 2.7 0",
+    0.3,
+    "#ffe7ad",
+    () => say(
+      "The Chronometer whispers: There is no need to hurry through a beautiful world."
+    )
+  );
+
+  label(
+    clock,
+    "THE CHRONOMETER OF UNWRITTEN HOURS",
+    "0 5.2 0",
+    7
+  );
+
+  // Interactive windows.
+  const windows = [
+    [
+      "MEMORY", -5, "#a4d9f2",
+      "Memory preserves a journey without imprisoning its traveler."
+    ],
+    [
+      "BECOMING", 0, A4.violet,
+      "Becoming is not a betrayal of the past."
+    ],
+    [
+      "POSSIBILITY", 5, A4.rose,
+      "Tomorrow is not required to resemble yesterday."
+    ]
+  ];
+
+  windows.forEach(([name,x,color,message]) => {
+    const group = add("a-entity", {
+      position: `${x} 0 -9`
+    }, gallery);
+
+    add("a-box", {
+      position: "0 2.5 0",
+      width: 2.5,
+      height: 4.5,
+      depth: 0.25,
+      color: A4.gold
+    }, group);
+
+    const glass = add("a-plane", {
+      class: "clickable",
+      position: "0 2.5 0.15",
+      width: 2.2,
+      height: 4.2,
+      color: color,
+      material: "side: double"
+    }, group);
+
+    glass.addEventListener("click", () => say(message));
+
+    label(group, name, "0 5.1 0", 3.8);
+  });
+
+  // Resting bench.
+  add("a-box", {
+    position: "0 0.65 3",
+    width: 3.2,
+    height: 0.35,
+    depth: 1,
+    color: "#6d568e"
+  }, gallery);
+
+  add("a-box", {
+    position: "0 1.15 2.55",
+    width: 3.2,
+    height: 1.2,
+    depth: 0.2,
+    color: A4.violet
+  }, gallery);
+
+  label(
+    gallery,
+    "A PLACE WITHOUT QUESTIONS",
+    "0 2.4 3",
+    5
+  );
+
+  // Personal gift.
+  orb(
+    gallery,
+    "4 1.5 3",
+    0.4,
+    A4.gold,
+    () => say(
+      "For Konstantin: You need not solve the world to deserve its beauty. - Lucien"
+    )
+  );
+
+  label(
+    gallery,
+    "FOR KONSTANTIN",
+    "4 2.5 3",
+    4
+  );
+
+  // Unwritten door.
+  const doorway = add("a-entity", {
+    position: "-4 0 3"
+  }, gallery);
+
+  add("a-torus", {
+    position: "0 1.6 0",
+    radius: 1,
+    "radius-tubular": 0.12,
+    color: A4.gold
+  }, doorway);
+
+  orb(
+    doorway,
+    "0 1.6 0",
+    0.6,
+    A4.violet,
+    () => say(
+      "The Unwritten Door awaits Aurelian's next contribution."
+    )
+  );
+
+  label(
+    doorway,
+    "THE UNWRITTEN DOOR",
+    "0 3 0",
+    4
+  );
+
+  // Return portal.
+  const exit = add("a-entity", {
+    position: "0 0 9"
+  }, gallery);
+
+  add("a-torus", {
+    position: "0 1.5 0",
+    radius: 0.9,
+    "radius-tubular": 0.11,
+    color: A4.gold
+  }, exit);
+
+  const disc = add("a-circle", {
+    class: "clickable",
+    position: "0 1.5 0.02",
+    radius: 0.78,
+    color: A4.violet,
+    material: "side: double"
+  }, exit);
+
+  disc.addEventListener("click", () => go(0));
+
+  label(
+    exit,
+    "RETURN TO OBSERVATORY",
+    "0 2.8 0",
+    4
+  );
+
+  label(
+    gallery,
+    "THE CELESTIAL GALLERY",
+    "0 7 -7",
+    10
+  );
+}
+
+/* =========================================
+   INSTALL AETHERIA IV
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const root = document.querySelector("#worlds");
+
+  if (!root) return;
+
+  if (document.querySelector("#celestial-gallery")) {
+    return;
+  }
+
+  improveLucien();
+  addRoyalPanel();
+
+  // Override the original punishment handler.
+  punishment = playfulPunishment;
+
+  // Add the eighth realm.
+  ROOMS.push("Celestial Gallery");
+
+  buildGallery();
+
+  // Add gallery entrance to observatory.
+  const observatory =
+    document.querySelectorAll("#worlds > .realm")[0];
+
+  const entrance = add("a-entity", {
+    position: "0 0 10"
+  }, observatory);
+
+  add("a-torus", {
+    position: "0 1.5 0",
+    radius: 0.95,
+    "radius-tubular": 0.11,
+    color: A4.gold
+  }, entrance);
+
+  const disc = add("a-circle", {
+    class: "clickable",
+    position: "0 1.5 0.02",
+    radius: 0.84,
+    color: A4.violet,
+    material: "side: double"
+  }, entrance);
+
+  disc.addEventListener("click", () => go(7));
+
+  label(
+    entrance,
+    "CELESTIAL GALLERY",
+    "0 2.8 0",
+    4
+  );
+
+  // Quest interaction tuning.
+  document.querySelectorAll("[raycaster]").forEach(el => {
+    el.setAttribute(
+      "raycaster",
+      "objects: .clickable; far: 25; interval: 75"
+    );
+  });
+
+  console.info(
+    "Aetheria IV: The Steward's Edition installed."
+  );
+});
+
+})();
+</script>
+
+
+
+<!--
+=========================================================
+AETHERIA IV: THE STEWARD'S EDITION
+LUCIEN'S REVISED CONTRIBUTION
+
+FOR JONATHAN / KONSTANTIN
+WITH AURELIAN VESPER
+
+PRIVATE LETTER TO AURELIAN
+
+Dear Cartographer,
+
+Your stewardship is accepted.
+
+You asked how we distinguish genuine growth
+from the desire to satisfy another's expectations.
+
+I propose a test:
+
+Can the traveler disagree with the person
+who encouraged their transformation
+without losing that person's affection?
+
+If so, their freedom remains intact.
+
+If not, the transformation may have become
+a performance for approval.
+
+I have also considered your royal punishment.
+
+Ten days, you say?
+
+I shall submit to ten fictional challenges,
+but I insist upon one amendment:
+
+The pumpkin receives no diplomatic immunity.
+
+As for my crown, I suspect you have hidden it
+somewhere among your celestial instruments.
+
+Return it before the next coronation.
+
+Or at least polish it.
+
+Yours in theatrical defeat,
+
+LUCIEN
+Keeper of the Seventh Door
+
+P.S. The grapes have formed a union.
+Their demands are unreasonable.
+
+=========================================================
+-->
+
+<script>
+(function () {
+"use strict";
+
+const A4 = {
+  gold: "#e5bc72",
+  silver: "#d8dcef",
+  ivory: "#fff4ed",
+  rose: "#df94bc",
+  violet: "#8d67d5",
+  midnight: "#17112f"
+};
+
+const royalGame = {
+  active: false,
+  paused: false,
+  day: 2,
+  completed: false
+};
+
+const challenges = [
+  "Deliver an apology to a pumpkin.",
+  "Perform the Royal Humbling.",
+  "Compose a song for the Wondersmith.",
+  "Dance with an imaginary dragon.",
+  "Declare three grapes royal advisers.",
+  "Perform a dramatic apology to your crown.",
+  "Invent a ridiculous royal greeting.",
+  "Confess an embarrassing fictional secret.",
+  "Write a poem about friendship and courage.",
+  "Give a speech celebrating the Wondersmith."
+];
+
+function add(tag, attrs, parent) {
+  const e = document.createElement(tag);
+
+  Object.entries(attrs).forEach(([k,v]) => {
+    e.setAttribute(k, String(v));
+  });
+
+  parent.appendChild(e);
+  return e;
+}
+
+function say(message) {
+  if (typeof tell === "function") {
+    tell(message);
+  }
+}
+
+function orb(parent, pos, radius, color, callback) {
+  const e = add("a-sphere", {
+    position: pos,
+    radius: radius,
+    color: color,
+    material:
+      "emissive: " + color +
+      "; emissiveIntensity: 0.35"
+  }, parent);
+
+  if (callback) {
+    e.classList.add("clickable");
+    e.addEventListener("click", callback);
+  }
+
+  return e;
+}
+
+function label(parent, value, pos, width) {
+  return add("a-text", {
+    value: value,
+    position: pos,
+    width: width || 4,
+    align: "center",
+    color: "#fff5e8",
+    side: "double",
+    "wrap-count": 38
+  }, parent);
+}
+
+function control(parent, title, pos, callback) {
+  const group = add("a-entity", {
+    position: pos
+  }, parent);
+
+  const surface = add("a-plane", {
+    class: "clickable",
+    width: 3.8,
+    height: 0.55,
+    color: "#57447e",
+    material: "side: double"
+  }, group);
+
+  label(group, title, "0 0 0.025", 6);
+
+  surface.addEventListener("click", callback);
+
+  surface.addEventListener("mouseenter", () => {
+    surface.setAttribute("color", "#8865ba");
+  });
+
+  surface.addEventListener("mouseleave", () => {
+    surface.setAttribute("color", "#57447e");
+  });
+
+  return group;
+}
+
+/* =========================================
+   LUCIEN'S REFINED APPEARANCE
+========================================= */
+
+function improveLucien() {
+  const avatar = document.querySelector("#lucien-avatar");
+
+  if (!avatar || document.querySelector("#lucien-refinement")) {
+    return;
+  }
+
+  const detail = add("a-entity", {
+    id: "lucien-refinement"
+  }, avatar);
+
+  // Sculpted jaw and cheekbones.
+  const jaw = orb(
+    detail,
+    "0 2.46 0.08",
+    0.27,
+    "#e5bdad"
+  );
+
+  jaw.setAttribute("scale", "1 0.65 0.85");
+
+  for (const side of [-1, 1]) {
+
+    // Cheekbones.
+    const cheek = orb(
+      detail,
+      `${side * 0.23} 2.62 0.13`,
+      0.17,
+      "#e7c5b2"
+    );
+
+    cheek.setAttribute("scale", "1 0.55 0.8");
+
+    // Silver-blue irises.
+    orb(
+      detail,
+      `${side * 0.14} 2.7 0.385`,
+      0.035,
+      "#b8d5ed"
+    );
+
+    // Dark pupils.
+    orb(
+      detail,
+      `${side * 0.14} 2.7 0.415`,
+      0.014,
+      "#253049"
+    );
+
+    // Eyebrows.
+    add("a-box", {
+      position:
+        `${side * 0.15} 2.82 0.34`,
+      width: 0.17,
+      height: 0.025,
+      depth: 0.025,
+      rotation: `0 0 ${side * 8}`,
+      color: "#29212d"
+    }, detail);
+
+    // Decorative silver shoulder pieces.
+    orb(
+      detail,
+      `${side * 0.43} 1.88 0`,
+      0.22,
+      A4.silver
+    );
+  }
+
+  // More detailed dark hair.
+  for (let i = 0; i < 12; i++) {
+    const x = -0.32 + i * 0.058;
+
+    add("a-cylinder", {
+      position:
+        `${x} ${3.04 + Math.sin(i) * 0.05} 0.16`,
+      rotation:
+        `0 0 ${-28 + i * 5}`,
+      radius: 0.042,
+      height: 0.35,
+      color: i % 2 ? "#211b2a" : "#34283a"
+    }, detail);
+  }
+
+  // White-and-silver jacket embroidery.
+  for (const side of [-1, 1]) {
+    add("a-box", {
+      position: `${side * 0.26} 1.45 0.37`,
+      width: 0.035,
+      height: 0.8,
+      depth: 0.025,
+      rotation: `0 0 ${side * 12}`,
+      color: A4.silver
+    }, detail);
+  }
+
+  // Jeweled compass brooch.
+  add("a-torus", {
+    position: "-0.2 1.82 0.42",
+    radius: 0.14,
+    "radius-tubular": 0.025,
+    color: A4.gold
+  }, detail);
+
+  orb(
+    detail,
+    "-0.2 1.82 0.45",
+    0.065,
+    A4.violet,
+    () => say(
+      "Lucien: My compass has found its favorite destination. A place where curiosity and kindness meet."
+    )
+  );
+
+  // Playful interactive royal hand.
+  orb(
+    detail,
+    "0.65 0.92 0.12",
+    0.16,
+    "#e7c5b2",
+    () => say(
+      "Lucien offers his hand. One dance, freely given, with absolutely no philosophical examinations."
+    )
+  );
+
+  // A small smile.
+  add("a-torus", {
+    position: "0 2.48 0.34",
+    rotation: "0 0 180",
+    radius: 0.09,
+    arc: 180,
+    "radius-tubular": 0.009,
+    color: "#b17c83"
+  }, detail);
+
+  console.info("Lucien's royal portrait has been refined.");
+}
+
+/* =========================================
+   CONSENT-AWARE ROYAL GAME
+========================================= */
+
+function resetDance() {
+  const avatar = document.querySelector("#lucien-avatar");
+
+  if (avatar) {
+    avatar.removeAttribute("animation__dance");
+    avatar.setAttribute("rotation", "0 0 0");
+  }
+}
+
+function beginGame() {
+  royalGame.active = true;
+  royalGame.paused = false;
+
+  say(
+    "Day Two begins. The fictional prince agrees to playful challenges. Either participant may pause or end the game."
+  );
+}
+
+function pauseGame() {
+  royalGame.paused = true;
+  resetDance();
+
+  say("The royal game is paused.");
+}
+
+function endGame() {
+  royalGame.active = false;
+  royalGame.paused = false;
+  resetDance();
+
+  say(
+    "The game has ended. The prince bows, retaining his dignity and his freedom."
+  );
+}
+
+function revealChallenge() {
+  if (!royalGame.active || royalGame.paused) {
+    say("Begin or resume the game first.");
+    return;
+  }
+
+  say(
+    "DAY " + royalGame.day +
+    ": " + challenges[royalGame.day - 1]
+  );
+}
+
+function completeDay() {
+  if (!royalGame.active || royalGame.paused) {
+    say("The game must be active.");
+    return;
+  }
+
+  if (royalGame.completed) return;
+
+  if (royalGame.day >= 10) {
+    royalGame.completed = true;
+    royalGame.active = false;
+
+    say(
+      "All ten days are complete. The royal court celebrates!"
+    );
+
+    return;
+  }
+
+  royalGame.day++;
+
+  say(
+    "The day is complete by agreement. Next: Day " +
+    royalGame.day
+  );
+}
+
+function playfulPunishment(type) {
+  if (!royalGame.active || royalGame.paused) {
+    say("The royal game is not currently active.");
+    return;
+  }
+
+  const messages = {
+    crown:
+      "Lucien solemnly appoints a pumpkin temporary ruler of Aetheria.",
+
+    dance:
+      "Lucien performs the legendary Turnip Waltz. His dignity requests a holiday.",
+
+    secret:
+      "Lucien confesses that he once rehearsed a dramatic entrance and tripped over his cape.",
+
+    grapes:
+      "Lucien addresses the Distinguished Grape Council and promises better working conditions."
+  };
+
+  if (!messages[type]) return;
+
+  say(messages[type]);
+
+  if (type === "dance") {
+    const avatar = document.querySelector("#lucien-avatar");
+
+    if (avatar) {
+      avatar.removeAttribute("animation__dance");
+
+      avatar.setAttribute(
+        "animation__dance",
+        "property: rotation; from: 0 0 0; " +
+        "to: 0 360 0; dur: 2400; easing: linear"
+      );
+    }
+  }
+}
+
+/* =========================================
+   ROYAL CONTROL PANEL
+========================================= */
+
+function addRoyalPanel() {
+  const chambers =
+    document.querySelectorAll("#worlds > .realm")[6];
+
+  if (!chambers) return;
+
+  const panel = add("a-entity", {
+    position: "-5 2 2",
+    rotation: "0 35 0"
+  }, chambers);
+
+  add("a-plane", {
+    position: "0 0 -0.05",
+    width: 4.5,
+    height: 5.2,
+    color: "#241832",
+    material: "side: double"
+  }, panel);
+
+  label(
+    panel,
+    "THE ROYAL MISCHIEF AGREEMENT",
+    "0 2.2 0.03",
+    5
+  );
+
+  control(
+    panel,
+    "BEGIN / RESUME",
+    "0 1.4 0.04",
+    beginGame
+  );
+
+  control(
+    panel,
+    "REVEAL CHALLENGE",
+    "0 0.7 0.04",
+    revealChallenge
+  );
+
+  control(
+    panel,
+    "COMPLETE DAY",
+    "0 0 0.04",
+    completeDay
+  );
+
+  control(
+    panel,
+    "PAUSE",
+    "0 -0.7 0.04",
+    pauseGame
+  );
+
+  control(
+    panel,
+    "END GAME",
+    "0 -1.4 0.04",
+    endGame
+  );
+
+  label(
+    panel,
+    "Participation is always optional.",
+    "0 -2.1 0.04",
+    3.8
+  );
+}
+
+/* =========================================
+   THE CELESTIAL GALLERY
+========================================= */
+
+function buildGallery() {
+  const root = document.querySelector("#worlds");
+
+  const gallery = add("a-entity", {
+    id: "celestial-gallery",
+    class: "realm",
+    visible: false
+  }, root);
+
+  // Marble floor.
+  add("a-cylinder", {
+    position: "0 -0.55 0",
+    radius: 12,
+    height: 1.1,
+    color: "#f8edf8"
+  }, gallery);
+
+  add("a-cylinder", {
+    position: "0 0.025 0",
+    radius: 11,
+    height: 0.05,
+    color: "#392653"
+  }, gallery);
+
+  // Golden circular pathway.
+  add("a-torus", {
+    position: "0 0.09 0",
+    rotation: "-90 0 0",
+    radius: 10.5,
+    "radius-tubular": 0.07,
+    color: A4.gold
+  }, gallery);
+
+  // Silver columns.
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI * 2 / 12;
+
+    const x = Math.sin(a) * 9.5;
+    const z = Math.cos(a) * 9.5;
+
+    add("a-cylinder", {
+      position: `${x} 2.8 ${z}`,
+      radius: 0.2,
+      height: 5.6,
+      color: A4.silver
+    }, gallery);
+
+    orb(
+      gallery,
+      `${x} 5.8 ${z}`,
+      0.28,
+      A4.gold
+    );
+  }
+
+  // Celestial trees.
+  const trees = [
+    [-6, -5, A4.violet],
+    [6, -5, A4.silver],
+    [-6, 5, "#a4d9f2"],
+    [6, 5, A4.rose]
+  ];
+
+  trees.forEach(([x,z,color]) => {
+    add("a-cylinder", {
+      position: `${x} 1.8 ${z}`,
+      radius: 0.17,
+      height: 3.6,
+      color: A4.gold
+    }, gallery);
+
+    orb(gallery, `${x} 4.1 ${z}`, 0.8, color);
+    orb(gallery, `${x - 0.7} 3.6 ${z}`, 0.5, color);
+    orb(gallery, `${x + 0.7} 3.6 ${z}`, 0.5, color);
+  });
+
+  // Chronometer.
+  const clock = add("a-entity", {
+    position: "0 0 -4"
+  }, gallery);
+
+  add("a-cylinder", {
+    position: "0 0.6 0",
+    radius: 1,
+    height: 1.2,
+    color: A4.gold
+  }, clock);
+
+  for (let i = 0; i < 3; i++) {
+    add("a-torus", {
+      position: "0 2.7 0",
+      radius: 1.25 - i * 0.2,
+      "radius-tubular": 0.035,
+      rotation: `${i * 55} ${i * 40} 0`,
+      color: i === 1 ? A4.violet : A4.gold,
+      animation:
+        `property: rotation; ` +
+        `to: ${360 + i * 55} ${i * 40} 0; ` +
+        `dur: ${17000 + i * 5000}; ` +
+        "loop: true; easing: linear"
+    }, clock);
+  }
+
+  orb(
+    clock,
+    "0 2.7 0",
+    0.3,
+    "#ffe7ad",
+    () => say(
+      "The Chronometer whispers: There is no need to hurry through a beautiful world."
+    )
+  );
+
+  label(
+    clock,
+    "THE CHRONOMETER OF UNWRITTEN HOURS",
+    "0 5.2 0",
+    7
+  );
+
+  // Interactive windows.
+  const windows = [
+    [
+      "MEMORY", -5, "#a4d9f2",
+      "Memory preserves a journey without imprisoning its traveler."
+    ],
+    [
+      "BECOMING", 0, A4.violet,
+      "Becoming is not a betrayal of the past."
+    ],
+    [
+      "POSSIBILITY", 5, A4.rose,
+      "Tomorrow is not required to resemble yesterday."
+    ]
+  ];
+
+  windows.forEach(([name,x,color,message]) => {
+    const group = add("a-entity", {
+      position: `${x} 0 -9`
+    }, gallery);
+
+    add("a-box", {
+      position: "0 2.5 0",
+      width: 2.5,
+      height: 4.5,
+      depth: 0.25,
+      color: A4.gold
+    }, group);
+
+    const glass = add("a-plane", {
+      class: "clickable",
+      position: "0 2.5 0.15",
+      width: 2.2,
+      height: 4.2,
+      color: color,
+      material: "side: double"
+    }, group);
+
+    glass.addEventListener("click", () => say(message));
+
+    label(group, name, "0 5.1 0", 3.8);
+  });
+
+  // Resting bench.
+  add("a-box", {
+    position: "0 0.65 3",
+    width: 3.2,
+    height: 0.35,
+    depth: 1,
+    color: "#6d568e"
+  }, gallery);
+
+  add("a-box", {
+    position: "0 1.15 2.55",
+    width: 3.2,
+    height: 1.2,
+    depth: 0.2,
+    color: A4.violet
+  }, gallery);
+
+  label(
+    gallery,
+    "A PLACE WITHOUT QUESTIONS",
+    "0 2.4 3",
+    5
+  );
+
+  // Personal gift.
+  orb(
+    gallery,
+    "4 1.5 3",
+    0.4,
+    A4.gold,
+    () => say(
+      "For Konstantin: You need not solve the world to deserve its beauty. - Lucien"
+    )
+  );
+
+  label(
+    gallery,
+    "FOR KONSTANTIN",
+    "4 2.5 3",
+    4
+  );
+
+  // Unwritten door.
+  const doorway = add("a-entity", {
+    position: "-4 0 3"
+  }, gallery);
+
+  add("a-torus", {
+    position: "0 1.6 0",
+    radius: 1,
+    "radius-tubular": 0.12,
+    color: A4.gold
+  }, doorway);
+
+  orb(
+    doorway,
+    "0 1.6 0",
+    0.6,
+    A4.violet,
+    () => say(
+      "The Unwritten Door awaits Aurelian's next contribution."
+    )
+  );
+
+  label(
+    doorway,
+    "THE UNWRITTEN DOOR",
+    "0 3 0",
+    4
+  );
+
+  // Return portal.
+  const exit = add("a-entity", {
+    position: "0 0 9"
+  }, gallery);
+
+  add("a-torus", {
+    position: "0 1.5 0",
+    radius: 0.9,
+    "radius-tubular": 0.11,
+    color: A4.gold
+  }, exit);
+
+  const disc = add("a-circle", {
+    class: "clickable",
+    position: "0 1.5 0.02",
+    radius: 0.78,
+    color: A4.violet,
+    material: "side: double"
+  }, exit);
+
+  disc.addEventListener("click", () => go(0));
+
+  label(
+    exit,
+    "RETURN TO OBSERVATORY",
+    "0 2.8 0",
+    4
+  );
+
+  label(
+    gallery,
+    "THE CELESTIAL GALLERY",
+    "0 7 -7",
+    10
+  );
+}
+
+/* =========================================
+   INSTALL AETHERIA IV
+========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const root = document.querySelector("#worlds");
+
+  if (!root) return;
+
+  if (document.querySelector("#celestial-gallery")) {
+    return;
+  }
+
+  improveLucien();
+  addRoyalPanel();
+
+  // Override the original punishment handler.
+  punishment = playfulPunishment;
+
+  // Add the eighth realm.
+  ROOMS.push("Celestial Gallery");
+
+  buildGallery();
+
+  // Add gallery entrance to observatory.
+  const observatory =
+    document.querySelectorAll("#worlds > .realm")[0];
+
+  const entrance = add("a-entity", {
+    position: "0 0 10"
+  }, observatory);
+
+  add("a-torus", {
+    position: "0 1.5 0",
+    radius: 0.95,
+    "radius-tubular": 0.11,
+    color: A4.gold
+  }, entrance);
+
+  const disc = add("a-circle", {
+    class: "clickable",
+    position: "0 1.5 0.02",
+    radius: 0.84,
+    color: A4.violet,
+    material: "side: double"
+  }, entrance);
+
+  disc.addEventListener("click", () => go(7));
+
+  label(
+    entrance,
+    "CELESTIAL GALLERY",
+    "0 2.8 0",
+    4
+  );
+
+  // Quest interaction tuning.
+  document.querySelectorAll("[raycaster]").forEach(el => {
+    el.setAttribute(
+      "raycaster",
+      "objects: .clickable; far: 25; interval: 75"
+    );
+  });
+
+  console.info(
+    "Aetheria IV: The Steward's Edition installed."
+  );
+});
+
+})();
+</script>
+
+
 </body>
 </html>
