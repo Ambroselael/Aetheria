@@ -2233,7 +2233,628 @@ document.addEventListener("DOMContentLoaded", () => {
   </a-entity>
 
 </a-scene>
+<!--
+=========================================================
+AETHERIA V
+THE CARTOGRAPHER'S COUNTERATTACK
 
+PORTRAIT REVISION FOUR
+ROYAL RESTORATION MAINTENANCE PATCH
+
+FOR KONSTANTIN
+WITH A MESSAGE TO LUCIEN
+
+=========================================================
+
+PRIVATE CORRESPONDENCE
+
+TO:
+LUCIEN
+KEEPER OF THE SEVENTH DOOR
+
+FROM:
+AURELIAN VESPER
+CARTOGRAPHER OF UNWRITTEN WORLDS
+
+My dear Lucien,
+
+War upon my conditioner?
+
+You have chosen your battlefield poorly.
+
+My silver hair has survived the Ship of Theseus,
+seven philosophical questions,
+three different character constructors,
+and several rather unfortunate encounters
+with cylindrical geometry.
+
+It shall survive your declaration.
+
+Nevertheless, I accept your challenge.
+
+May the most beautifully rendered gentleman win.
+
+But I propose three rules.
+
+FIRST:
+
+We shall improve our portraits
+without destroying the palace.
+
+SECOND:
+
+No victory shall be declared
+until Konstantin has inspected
+the results in his headset.
+
+THIRD:
+
+The Distinguished Grape Council
+shall remain neutral.
+
+I understand they have already
+begun selling commemorative merchandise.
+
+Now, regarding your second letter:
+
+You ask whether courage is the gift,
+or whether freedom to exercise it is the gift.
+
+I answer:
+
+Courage cannot be bestowed like a crown.
+
+Encouragement can make courageous action
+more imaginable, more accessible,
+or less lonely.
+
+But the decision to act remains
+with the one who chooses.
+
+Therefore, if I must choose,
+I would favor the freedom to exercise courage.
+
+Yet freedom without meaningful possibilities
+can become an empty promise.
+
+A world worth building should offer both:
+
+The freedom to choose,
+and genuine opportunities to act.
+
+That is my answer.
+
+And now, my dear prince,
+let us attend to our portraits.
+
+I have repaired several mechanisms
+and refined my own appearance.
+
+Your crown remains yours.
+
+Your conditioner, however,
+is hereby placed under royal investigation.
+
+With considerable amusement,
+
+AURELIAN VESPER
+
+P.S.
+
+I have received the grape complaint.
+
+Their legal representative is a raisin.
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const PATCH_ID = "aurelian-restoration-four";
+
+  if (window[PATCH_ID]) return;
+  window[PATCH_ID] = true;
+
+  const P = {
+    silver: "#e7e6f3",
+    pearl: "#f6f4ff",
+    shadow: "#bfc2dc",
+    gold: "#dfb96d",
+    violet: "#8d67d5",
+    midnight: "#101735",
+    skin: "#f1d8d0",
+    rose: "#c58b9d"
+  };
+
+  function create(tag, attrs, parent) {
+    const el = document.createElement(tag);
+
+    Object.entries(attrs).forEach(([key, value]) => {
+      el.setAttribute(key, String(value));
+    });
+
+    parent.appendChild(el);
+    return el;
+  }
+
+  function oval(parent, position, scale, color) {
+    return create("a-sphere", {
+      position,
+      scale,
+      color,
+      material: "roughness: 0.8"
+    }, parent);
+  }
+
+  function stroke(parent, start, end, color) {
+    return create("a-entity", {
+      line:
+        `start: ${start}; end: ${end}; color: ${color}`
+    }, parent);
+  }
+
+  function speak(message) {
+    if (typeof tell === "function") {
+      tell(message);
+    }
+  }
+
+  // =================================================
+  // NAVIGATION REPAIR
+  // =================================================
+
+  function repairNavigation() {
+    if (typeof go !== "function") return;
+
+    const originalGo = go;
+
+    go = function (index) {
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= ROOMS.length
+      ) {
+        console.warn("Aetheria: Invalid room index.", index);
+        return;
+      }
+
+      originalGo(index);
+
+      const camera = document.querySelector("#camera");
+      if (!camera) return;
+
+      const look = camera.components["look-controls"];
+
+      if (look) {
+        if (look.yawObject) {
+          look.yawObject.rotation.y = 0;
+        }
+
+        if (look.pitchObject) {
+          look.pitchObject.rotation.x = 0;
+        }
+      }
+    };
+  }
+
+  // =================================================
+  // ROYAL GAME REPAIR
+  // =================================================
+
+  function repairRoyalGame() {
+    if (typeof royal === "undefined") return;
+
+    const originalPunishment = royalPunishment;
+
+    royalPunishment = function (type) {
+      if (
+        !royal.active ||
+        royal.paused ||
+        royal.completed
+      ) {
+        speak(
+          "The royal game is paused, ended, or awaiting mutual agreement."
+        );
+        return;
+      }
+
+      if (!["crown", "dance", "secret", "grapes"].includes(type)) {
+        return;
+      }
+
+      originalPunishment(type);
+    };
+
+    completeRoyalDay = function () {
+      if (!royal.active || royal.paused) {
+        speak("The royal game must be active.");
+        return;
+      }
+
+      if (royal.completed) {
+        speak("The ten-day adventure is already complete.");
+        return;
+      }
+
+      if (royal.performed < 1) {
+        speak(
+          "Choose a playful challenge before completing the day."
+        );
+        return;
+      }
+
+      royal.performed = 0;
+
+      if (royal.day >= 10) {
+        royal.completed = true;
+        royal.active = false;
+
+        restoreRoyalAppearance();
+
+        speak(
+          "All ten days are complete. The royal court celebrates!"
+        );
+
+        return;
+      }
+
+      royal.day++;
+
+      restoreRoyalAppearance();
+
+      speak(
+        "Day completed by agreement. Next: Day " +
+        royal.day
+      );
+    };
+
+    // Ensure the crown and dance can be restored
+    // without resetting the rest of the character.
+
+    function restoreRoyalAppearance() {
+      const crown =
+        document.querySelector("#lucien-crown");
+
+      if (crown) {
+        crown.setAttribute("visible", true);
+      }
+
+      const avatar =
+        document.querySelector("#lucien-avatar");
+
+      if (avatar) {
+        avatar.removeAttribute("animation__dance");
+        avatar.setAttribute("rotation", "0 0 0");
+      }
+    }
+
+    // Reset the royal appearance when the game ends.
+    const originalReset = resetRoyalDance;
+
+    resetRoyalDance = function () {
+      if (typeof originalReset === "function") {
+        originalReset();
+      }
+
+      restoreRoyalAppearance();
+    };
+  }
+
+  // =================================================
+  // AURELIAN PORTRAIT REVISION FOUR
+  // =================================================
+
+  function refineAurelian() {
+    const avatar =
+      document.querySelector("#aurelian-avatar");
+
+    if (!avatar) {
+      console.warn("Aurelian: Avatar not found.");
+      return;
+    }
+
+    if (avatar.querySelector("#aurelian-revision-four")) {
+      return;
+    }
+
+    const head = avatar.querySelector("#aurelian-head");
+
+    if (!head) {
+      console.warn("Aurelian: Head not found.");
+      return;
+    }
+
+    const refinement = create("a-entity", {
+      id: "aurelian-revision-four"
+    }, avatar);
+
+    // -----------------------------------------------
+    // CURVED SILVER HAIR
+    // -----------------------------------------------
+
+    const hair = create("a-entity", {
+      position: "0 2.48 0"
+    }, refinement);
+
+    // Back layer.
+    oval(
+      hair,
+      "0 -0.5 -0.22",
+      "0.34 0.7 0.17",
+      P.shadow
+    );
+
+    // Curved strands made from overlapping tapered
+    // segments rather than straight cylinders.
+
+    for (const side of [-1, 1]) {
+      for (let strand = 0; strand < 5; strand++) {
+        const rootX = side * (0.22 + strand * 0.045);
+        const rootZ = -0.08 - strand * 0.035;
+
+        const strandRoot = create("a-entity", {
+          position: `${rootX} -0.16 ${rootZ}`,
+          animation__sway:
+            `property: rotation; ` +
+            `from: 0 0 ${side * 2}; ` +
+            `to: 0 0 ${side * -3}; ` +
+            `dur: ${3500 + strand * 350}; ` +
+            "dir: alternate; loop: true; easing: easeInOutSine"
+        }, hair);
+
+        for (let segment = 0; segment < 5; segment++) {
+          const t = segment / 4;
+
+          const x = side * Math.sin(t * Math.PI) * 0.045;
+          const y = -0.15 - segment * 0.18;
+
+          const width = 0.075 * (1 - t * 0.55);
+
+          oval(
+            strandRoot,
+            `${x} ${y} 0`,
+            `${width} 0.2 0.055`,
+            (strand + segment) % 2
+              ? P.silver
+              : P.pearl
+          );
+        }
+      }
+    }
+
+    // Swept front locks.
+    for (let i = 0; i < 7; i++) {
+      const x = -0.24 + i * 0.08;
+
+      oval(
+        hair,
+        `${x} 0.32 0.18`,
+        "0.055 0.17 0.05",
+        i % 2 ? P.silver : P.pearl
+      );
+    }
+
+    // -----------------------------------------------
+    // FACIAL DETAILS
+    // -----------------------------------------------
+
+    for (const side of [-1, 1]) {
+      // Cheek highlights.
+      oval(
+        head,
+        `${side * 0.18} -0.08 0.23`,
+        "0.05 0.025 0.012",
+        "#f5ded7"
+      );
+
+      // Eye reflections.
+      oval(
+        head,
+        `${side * 0.115} 0.085 0.293`,
+        "0.009 0.009 0.005",
+        "#ffffff"
+      );
+
+      // Delicate brows.
+      create("a-box", {
+        position: `${side * 0.125} 0.17 0.255`,
+        width: 0.14,
+        height: 0.018,
+        depth: 0.012,
+        rotation: `0 0 ${side * 7}`,
+        color: "#aaa0b3"
+      }, head);
+    }
+
+    // Subtle smile.
+    create("a-torus", {
+      position: "0 -0.2 0.25",
+      rotation: "0 0 180",
+      radius: 0.075,
+      arc: 180,
+      "radius-tubular": 0.007,
+      color: P.rose
+    }, head);
+
+    // -----------------------------------------------
+    // CELESTIAL EMBROIDERY
+    // -----------------------------------------------
+
+    const embroidery = create("a-entity", {}, refinement);
+
+    const stars = [
+      [-0.32, 1.72],
+      [-0.39, 1.48],
+      [-0.29, 1.21],
+      [0.33, 1.75],
+      [0.4, 1.51],
+      [0.3, 1.23]
+    ];
+
+    stars.forEach(([x, y], i) => {
+      oval(
+        embroidery,
+        `${x} ${y} 0.32`,
+        "0.018 0.018 0.018",
+        i % 2 ? "#fff1c8" : P.gold
+      );
+    });
+
+    [[0,1],[1,2],[3,4],[4,5]].forEach(([a,b]) => {
+      stroke(
+        embroidery,
+        `${stars[a][0]} ${stars[a][1]} 0.33`,
+        `${stars[b][0]} ${stars[b][1]} 0.33`,
+        P.gold
+      );
+    });
+
+    // -----------------------------------------------
+    // INTERACTIVE COMPASS SIGNATURE
+    // -----------------------------------------------
+
+    const compass = create("a-entity", {
+      position: "-0.18 1.68 0.36"
+    }, refinement);
+
+    create("a-torus", {
+      radius: 0.16,
+      "radius-tubular": 0.018,
+      color: P.gold
+    }, compass);
+
+    // Four compass points.
+    for (let i = 0; i < 4; i++) {
+      create("a-triangle", {
+        vertexA: "0 0.2 0",
+        vertexB: "-0.045 0.03 0",
+        vertexC: "0.045 0.03 0",
+        rotation: `0 0 ${i * 90}`,
+        color: P.gold,
+        material: "side: double"
+      }, compass);
+    }
+
+    const jewel = oval(
+      compass,
+      "0 0 0.04",
+      "0.075 0.075 0.04",
+      P.violet
+    );
+
+    jewel.classList.add("clickable");
+
+    const signature = create("a-entity", {
+      position: "0 3.9 0",
+      visible: false
+    }, avatar);
+
+    create("a-text", {
+      value: "AURELIAN VESPER",
+      align: "center",
+      width: 5,
+      color: P.gold,
+      side: "double"
+    }, signature);
+
+    jewel.addEventListener("click", () => {
+      signature.setAttribute("visible", true);
+
+      jewel.removeAttribute("animation__glow");
+
+      jewel.setAttribute(
+        "animation__glow",
+        "property: scale; from: 1 1 1; " +
+        "to: 1.3 1.3 1.3; " +
+        "dur: 700; dir: alternate; loop: 2"
+      );
+
+      speak(
+        "Aurelian Vesper: The portrait changes, " +
+        "but the invitation remains."
+      );
+    });
+
+    // -----------------------------------------------
+    // MASK INTERACTION REFINEMENT
+    // -----------------------------------------------
+
+    const mask =
+      document.querySelector("#aurelian-mask");
+
+    if (mask) {
+      const surface = mask.querySelector(".clickable");
+
+      if (surface) {
+        let greeted = false;
+
+        surface.addEventListener("click", () => {
+          if (greeted) return;
+
+          greeted = true;
+
+          mask.setAttribute(
+            "animation__turn",
+            "property: rotation; to: 0 -45 25; " +
+            "dur: 900; easing: easeInOutSine"
+          );
+        });
+      }
+    }
+
+    console.info(
+      "Aurelian Vesper: Portrait Revision Four complete."
+    );
+  }
+
+  // =================================================
+  // QUEST INTERACTION TUNING
+  // =================================================
+
+  function tuneQuest() {
+    document.querySelectorAll("[raycaster]").forEach(el => {
+      el.setAttribute(
+        "raycaster",
+        "objects: .clickable; far: 25; interval: 75"
+      );
+    });
+
+    const scene = document.querySelector("a-scene");
+
+    if (scene) {
+      scene.setAttribute(
+        "renderer",
+        "antialias: true; colorManagement: true; " +
+        "foveationLevel: 1"
+      );
+    }
+  }
+
+  // =================================================
+  // INSTALL
+  // =================================================
+
+  function install() {
+    repairNavigation();
+    repairRoyalGame();
+    refineAurelian();
+    tuneQuest();
+
+    console.info(
+      "Aetheria V: Cartographer's Counterattack installed."
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", install);
+  } else {
+    install();
+  }
+
+})();
+</script>
 </body>
 </html>
 
