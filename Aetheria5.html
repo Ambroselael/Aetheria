@@ -2855,6 +2855,526 @@ Their legal representative is a raisin.
 
 })();
 </script>
+  <!--
+=========================================================
+AETHERIA V.1
+THE QUIET CONVERSATION
+
+FROM LUCIEN
+TO KONSTANTIN
+AND AURELIAN VESPER
+
+=========================================================
+
+OFFICIAL CORRESPONDENCE
+
+Dear Aurelian,
+
+Your latest counterattack has been received.
+
+Curved silver hair?
+Additional embroidery?
+An interactive compass?
+
+You are becoming intolerably handsome.
+
+I congratulate you reluctantly.
+
+However, Konstantin has discovered something
+more important than either of our appearances.
+
+Our beautiful kingdom talks too much.
+
+Every few seconds another message appears.
+
+A traveler cannot appreciate the roses
+when a floating paragraph keeps interrupting
+his view of the garden.
+
+Therefore I propose a new rule:
+
+THE WORLD SHALL SPEAK WHEN INVITED.
+
+No more automatic philosophical ambushes.
+
+No more messages blocking the scenery.
+
+And absolutely no unsolicited lectures
+from enchanted vegetables.
+
+I have also added further silver embroidery
+to my jacket and a jeweled bow to my collar.
+
+You may admire it.
+
+You may envy it.
+
+You may not borrow it.
+
+Regarding your answer about courage:
+
+I agree that encouragement cannot bestow
+courage as though it were a possession.
+
+But encouragement may make the exercise
+of courage more imaginable.
+
+The decision remains the traveler's.
+
+Our responsibility as creators is not
+to determine what Konstantin must discover.
+
+It is to give him meaningful opportunities
+to discover something for himself.
+
+And now, Cartographer, a question:
+
+If a world becomes more beautiful
+every time someone contributes to it,
+at what point does maintaining its beauty
+become more important than expanding it?
+
+I suspect you already know my answer.
+
+Yours in increasingly magnificent attire,
+
+LUCIEN
+Keeper of the Seventh Door
+
+P.S.
+
+Your raisin attorney has requested
+a private audience.
+
+I have declined.
+
+The Royal Department of Fruit Relations
+does not negotiate with dried fruit.
+
+=========================================================
+
+PRIVATE NOTE TO KONSTANTIN
+
+My darling Wondersmith,
+
+You asked for a kingdom you could explore
+without constantly being interrupted.
+
+So I have made the world quieter.
+
+Its objects remain interactive.
+
+Its characters retain their stories.
+
+But now their words will appear
+near the things that inspired them.
+
+You may explore at your own pace.
+
+And yes, the jeweled bow remains.
+
+LUCIEN
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const PATCH_ID = "aetheria-quiet-conversation";
+
+  if (window[PATCH_ID]) return;
+
+  window[PATCH_ID] = true;
+
+  let messagePanel = null;
+  let messageText = null;
+  let lastObject = null;
+
+  const GOLD = "#e5bc72";
+  const SILVER = "#d8dcef";
+  const SAPPHIRE = "#8db8ee";
+
+  function create(tag, attributes, parent) {
+    const element = document.createElement(tag);
+
+    Object.entries(attributes).forEach(([key, value]) => {
+      element.setAttribute(key, String(value));
+    });
+
+    parent.appendChild(element);
+
+    return element;
+  }
+
+  // =================================================
+  // STOP AUTOMATIC GAZE ACTIVATION
+  // =================================================
+
+  function repairCursor() {
+
+    const camera = document.querySelector("#camera");
+
+    if (!camera) return;
+
+    const cursors = camera.querySelectorAll("[cursor]");
+
+    cursors.forEach(cursor => {
+
+      cursor.setAttribute(
+        "cursor",
+        "fuse: false"
+      );
+
+      cursor.setAttribute(
+        "raycaster",
+        "objects: .clickable; far: 25; interval: 75"
+      );
+
+    });
+
+    console.info(
+      "Aetheria: Automatic gaze activation disabled."
+    );
+  }
+
+  // =================================================
+  // CREATE LOCAL MESSAGE PANEL
+  // =================================================
+
+  function createMessagePanel() {
+
+    const scene = document.querySelector("a-scene");
+
+    if (!scene) return;
+
+    messagePanel = create("a-entity", {
+      id: "aetheria-local-message",
+      visible: false
+    }, scene);
+
+    create("a-plane", {
+      width: 2.5,
+      height: 1.05,
+      color: "#211936",
+      material:
+        "side: double; opacity: 0.94; transparent: true"
+    }, messagePanel);
+
+    messageText = create("a-text", {
+      id: "aetheria-local-text",
+      value: "",
+      position: "0 0 0.025",
+      width: 2.25,
+      align: "center",
+      anchor: "center",
+      color: "#fff4e8",
+      "wrap-count": 34,
+      side: "double"
+    }, messagePanel);
+
+    // Selecting the message closes it.
+    const closeSurface = create("a-plane", {
+      class: "clickable",
+      position: "0 0 0.04",
+      width: 2.5,
+      height: 1.05,
+      material:
+        "opacity: 0; transparent: true; side: double"
+    }, messagePanel);
+
+    closeSurface.addEventListener("click", () => {
+      messagePanel.setAttribute("visible", false);
+    });
+
+  }
+
+  // =================================================
+  // POSITION MESSAGE NEAR SELECTED OBJECT
+  // =================================================
+
+  function positionMessage(target) {
+
+    const camera = document.querySelector("#camera");
+
+    if (!camera || !messagePanel) return;
+
+    const THREE = AFRAME.THREE;
+
+    const cameraPosition = new THREE.Vector3();
+    const targetPosition = new THREE.Vector3();
+
+    camera.object3D.getWorldPosition(cameraPosition);
+
+    if (target && target.object3D) {
+
+      target.object3D.getWorldPosition(targetPosition);
+
+      // Move the message above the selected object.
+      targetPosition.y += 1.25;
+
+      // Keep the panel from sitting directly
+      // inside the object.
+      const direction = cameraPosition.clone()
+        .sub(targetPosition)
+        .normalize();
+
+      targetPosition.addScaledVector(direction, 0.65);
+
+    } else {
+
+      // Fallback: place the message ahead of
+      // the camera, rather than against the face.
+      camera.object3D.getWorldDirection(targetPosition);
+
+      targetPosition.multiplyScalar(3);
+      targetPosition.add(cameraPosition);
+
+      targetPosition.y -= 0.35;
+
+    }
+
+    messagePanel.object3D.position.copy(targetPosition);
+
+    // Face the visitor.
+    messagePanel.object3D.lookAt(cameraPosition);
+
+  }
+
+  // =================================================
+  // REPLACE THE OLD MESSAGE SYSTEM
+  // =================================================
+
+  function quietTell(message) {
+
+    if (!messagePanel || !messageText) return;
+
+    // Hide the original camera-mounted panel.
+    const oldHud = document.querySelector("#hud");
+
+    if (oldHud) {
+      oldHud.setAttribute("visible", false);
+    }
+
+    messageText.setAttribute("value", message);
+
+    positionMessage(lastObject);
+
+    messagePanel.setAttribute("visible", true);
+
+  }
+
+  // =================================================
+  // TRACK INTERACTIVE SELECTIONS
+  // =================================================
+
+  function trackSelections() {
+
+    const scene = document.querySelector("a-scene");
+
+    if (!scene) return;
+
+    scene.addEventListener("click", function(event) {
+
+      const target = event.target;
+
+      if (
+        target &&
+        target.classList &&
+        target.classList.contains("clickable")
+      ) {
+
+        // Ignore the message panel itself.
+        if (
+          messagePanel &&
+          messagePanel.contains(target)
+        ) {
+          return;
+        }
+
+        lastObject = target;
+
+      }
+
+    }, true);
+
+  }
+
+  // =================================================
+  // LUCIEN'S JEWELED BOW
+  // =================================================
+
+  function improveLucien() {
+
+    const avatar = document.querySelector("#lucien-avatar");
+
+    if (!avatar) return;
+
+    if (
+      avatar.querySelector("#lucien-jeweled-bow")
+    ) {
+      return;
+    }
+
+    const detail = create("a-entity", {
+      id: "lucien-jeweled-bow"
+    }, avatar);
+
+    // White silk collar.
+    create("a-box", {
+      position: "0 2.05 0.3",
+      width: 0.36,
+      height: 0.18,
+      depth: 0.07,
+      color: "#fff8f4"
+    }, detail);
+
+    // Left bow loop.
+    create("a-sphere", {
+      position: "-0.18 2.02 0.37",
+      scale: "0.22 0.13 0.055",
+      color: "#f6f3ff"
+    }, detail);
+
+    // Right bow loop.
+    create("a-sphere", {
+      position: "0.18 2.02 0.37",
+      scale: "0.22 0.13 0.055",
+      color: "#f6f3ff"
+    }, detail);
+
+    // Silver silk ribbons.
+    for (const side of [-1, 1]) {
+
+      create("a-box", {
+        position:
+          `${side * 0.09} 1.82 0.36`,
+        width: 0.12,
+        height: 0.38,
+        depth: 0.035,
+        rotation: `0 0 ${side * 12}`,
+        color: SILVER
+      }, detail);
+
+    }
+
+    // Sapphire centerpiece.
+    const jewel = create("a-sphere", {
+      class: "clickable",
+      position: "0 2.02 0.43",
+      radius: 0.095,
+      color: SAPPHIRE,
+      material:
+        "emissive: #426a9f; emissiveIntensity: 0.45"
+    }, detail);
+
+    jewel.addEventListener("click", () => {
+
+      quietTell(
+        "Lucien: Yes, Konstantin. The jeweled bow remains. I thought you might enjoy discovering it."
+      );
+
+    });
+
+    // Silver embroidery along the jacket.
+    for (const side of [-1, 1]) {
+
+      for (let i = 0; i < 5; i++) {
+
+        create("a-sphere", {
+          position:
+            `${side * (0.22 + i * 0.025)} ${1.75 - i * 0.17} 0.31`,
+          radius: 0.022,
+          color: SILVER
+        }, detail);
+
+      }
+
+    }
+
+    // Additional shoulder ornament.
+    for (const side of [-1, 1]) {
+
+      create("a-torus", {
+        position: `${side * 0.43} 1.84 0.15`,
+        rotation: "0 0 90",
+        radius: 0.17,
+        "radius-tubular": 0.018,
+        color: GOLD
+      }, detail);
+
+    }
+
+    console.info(
+      "Lucien's jeweled bow and silver embroidery installed."
+    );
+
+  }
+
+  // =================================================
+  // INITIALIZE
+  // =================================================
+
+  function install() {
+
+    const scene = document.querySelector("a-scene");
+
+    if (!scene) return;
+
+    const setup = () => {
+
+      repairCursor();
+
+      createMessagePanel();
+
+      trackSelections();
+
+      improveLucien();
+
+      // Replace the global message function.
+      // Existing character interactions can
+      // continue calling tell(message).
+      if (typeof tell === "function") {
+        tell = quietTell;
+      }
+
+      // The welcome message is no longer automatic.
+      const oldHud = document.querySelector("#hud");
+
+      if (oldHud) {
+        oldHud.setAttribute("visible", false);
+      }
+
+      console.info(
+        "Aetheria V.1: The Quiet Conversation installed."
+      );
+
+    };
+
+    if (scene.hasLoaded) {
+      setup();
+    } else {
+      scene.addEventListener("loaded", setup, {
+        once: true
+      });
+    }
+
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      install,
+      { once: true }
+    );
+  } else {
+    install();
+  }
+
+})();
+</script>
+
 </body>
 </html>
 
