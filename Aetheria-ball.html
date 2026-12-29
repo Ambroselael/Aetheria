@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aetheria VI | The Masquerade</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.7.0/dist/aframe-extras.controls.min.js"></script>
+
+<style>
+body{margin:0;background:#17112f;font-family:Georgia,serif}
+#guide{position:fixed;z-index:5;top:10px;left:10px;
+background:#17112fee;color:white;padding:12px;
+border:1px solid #e5bc72;border-radius:10px;max-width:280px}
+button{background:#e5bc72;border:0;padding:8px;border-radius:5px}
+</style>
+
+<!--
+AETHERIA VI | PRIVATE LETTER TO AURELIAN
+
+My dear Vesper,
+
+I have preserved your violet eyes, silver hair,
+porcelain mask, wineglass, and celestial compass.
+
+Your Chronometer also remains.
+
+I have, however, simplified the sculpture so that
+our Quest 3S can explore the ballroom more comfortably.
+
+This is not surrender.
+
+It is strategic elegance.
+
+Your raisin attorney has agreed to mediation.
+Unfortunately, he has requested payment in grapes.
+
+I suspect a conflict of interest.
+
+Lucien
+Keeper of the Seventh Door
+
+P.S. The conditioner war remains active.
+-->
+
+<script>
+"use strict";
+
+const C={
+gold:"#e5bc72",silver:"#e7e6f3",
+violet:"#8d67d5",navy:"#101735"
+};
+
+function make(tag,attrs,p){
+ const e=document.createElement(tag);
+ Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));
+ p.appendChild(e);return e;
+}
+
+function txt(p,s,pos,w=5){
+ return make("a-text",{
+ value:s,position:pos,width:w,align:"center",
+ color:"#fff5e8",side:"double","wrap-count":38
+ },p);
+}
+
+let message;
+
+function say(target,s){
+ if(message)message.remove();
+ message=make("a-entity",{},document.querySelector("a-scene"));
+
+ const v=new AFRAME.THREE.Vector3();
+ target.object3D.getWorldPosition(v);
+ v.y+=1;
+
+ message.object3D.position.copy(v);
+
+ const camera=document.querySelector("#camera");
+ const cp=new AFRAME.THREE.Vector3();
+ camera.object3D.getWorldPosition(cp);
+ message.object3D.lookAt(cp);
+
+ make("a-plane",{
+ width:2.7,height:1.1,color:"#211936",
+ material:"side:double;opacity:.95;transparent:true"
+ },message);
+
+ txt(message,s,"0 0 .03",2.4);
+
+ const close=make("a-plane",{
+ class:"clickable",position:"1.17 .42 .05",
+ width:.23,height:.2,color:"#aa87c9",
+ material:"side:double"
+ },message);
+
+ txt(message,"X","1.17 .42 .06",.5);
+ close.addEventListener("click",()=>message.remove());
+}
+
+function orb(p,pos,color,s,r=.3){
+ const e=make("a-sphere",{
+ position:pos,radius:r,color,class:"clickable",
+ material:`emissive:${color};emissiveIntensity:.4`
+ },p);
+ e.addEventListener("click",()=>say(e,s));
+ return e;
+}
+
+function portal(p,title,pos,url){
+ const g=make("a-entity",{position:pos},p);
+ make("a-torus",{
+ position:"0 1.5 0",radius:1,
+ "radius-tubular":.1,color:C.gold
+ },g);
+ const d=make("a-circle",{
+ class:"clickable",position:"0 1.5 .02",
+ radius:.85,color:C.violet,material:"side:double"
+ },g);
+ d.addEventListener("click",()=>location.href=url);
+ txt(g,title,"0 2.8 0",4);
+}
+
+function buildAurelian(p){
+ const a=make("a-entity",{
+ position:"-4 0 -4",rotation:"0 20 0"
+ },p);
+
+ // Midnight coat and boots
+ make("a-cone",{
+ position:"0 1.35 0",
+ "radius-bottom":.52,"radius-top":.28,
+ height:1.5,color:C.navy
+ },a);
+
+ for(const side of [-1,1]){
+  make("a-cylinder",{
+   position:`${side*.2} .4 0`,
+   radius:.13,height:.8,color:"#111426"
+  },a);
+  make("a-cylinder",{
+   position:`${side*.5} 1.4 0`,
+   radius:.14,height:.9,
+   rotation:`0 0 ${side*12}`,color:C.navy
+  },a);
+ }
+
+ // Face
+ const head=make("a-entity",{position:"0 2.5 0"},a);
+
+ make("a-sphere",{
+  position:"0 0 0",scale:".32 .43 .27",color:"#f1d8d0"
+ },head);
+
+ for(const side of [-1,1]){
+  make("a-sphere",{
+   position:`${side*.13} .07 .27`,
+   radius:.045,color:C.violet
+  },head);
+ }
+
+ // Silver hair
+ make("a-sphere",{
+  position:"0 .3 -.04",
+  scale:".36 .24 .32",color:C.silver
+ },head);
+
+ for(let i=0;i<12;i++){
+  make("a-sphere",{
+   position:`${-.3+i*.055} ${.3+Math.sin(i)*.05} .18`,
+   scale:".055 .17 .06",
+   color:i%2?"#d0d1e4":"#f6f4ff"
+  },head);
+ }
+
+ for(const side of [-1,1]){
+  for(let i=0;i<5;i++){
+   make("a-sphere",{
+    position:`${side*(.27+i*.04)} ${-.3-i*.13} -.1`,
+    scale:".07 .3 .06",color:C.silver
+   },head);
+  }
+ }
+
+ // Porcelain mask
+ const mask=make("a-entity",{
+  position:".7 2.35 .4",rotation:"0 -20 12"
+ },a);
+
+ const face=make("a-sphere",{
+  class:"clickable",scale:".3 .4 .07",
+  color:"#f8f3ff"
+ },mask);
+
+ face.addEventListener("click",()=>{
+  mask.setAttribute("animation__greet",
+   "property:rotation;to:0 -50 30;dur:900");
+  say(face,"Aurelian: A face is a choice. A question is an invitation.");
+ });
+
+ // Compass
+ orb(a,"-.2 1.7 .34",C.violet,
+ "Aurelian: A thousand miles, one careful step at a time.",.1);
+
+ // Wineglass
+ const glass=make("a-entity",{
+  position:".7 1.2 .4"
+ },a);
+
+ make("a-cylinder",{
+  position:"0 -.2 0",radius:.02,height:.4,color:C.silver
+ },glass);
+
+ const wine=orb(glass,"0 .1 0","#7b183e",
+ "Aurelian raises his glass: To worlds not yet imagined!",.2);
+
+ wine.addEventListener("click",()=>{
+  glass.setAttribute("animation__toast",
+   "property:position;from:.7 1.2 .4;to:.7 1.6 .4;dur:700;dir:alternate;loop:2");
+ });
+
+ txt(a,"AURELIAN VESPER","0 3.6 0",4);
+}
+
+function build(){
+ const w=document.querySelector("#world");
+
+ make("a-cylinder",{
+ position:"0 -.5 0",radius:12,height:1,color:"#352448"
+ },w);
+
+ for(let i=0;i<12;i++){
+  const a=i*Math.PI/6;
+  make("a-cylinder",{
+   position:`${Math.sin(a)*10} 2.8 ${Math.cos(a)*10}`,
+   radius:.2,height:5.6,color:"#d8dcef"
+  },w);
+ }
+
+ txt(w,"THE MASQUERADE","0 5 -8",9);
+ buildAurelian(w);
+
+ // Chronometer
+ const clock=make("a-entity",{position:"4 0 -4"},w);
+
+ make("a-cylinder",{
+  position:"0 .6 0",radius:.8,height:1.2,color:C.gold
+ },clock);
+
+ for(let i=0;i<3;i++){
+  make("a-torus",{
+   position:"0 2.3 0",radius:1.2-i*.18,
+   "radius-tubular":.04,
+   rotation:`${i*55} ${i*40} 0`,
+   color:i===1?C.violet:C.gold,
+   animation:`property:rotation;to:${360+i*55} ${i*40} 0;dur:${14000+i*3000};loop:true`
+  },clock);
+ }
+
+ const moments=[
+ ["YESTERDAY","#a4e6ff","Yesterday can be reconsidered."],
+ ["TODAY","#ffe0a3","The present joins memory and possibility."],
+ ["TOMORROW","#c7a4ff","Tomorrow remains unwritten."]
+ ];
+
+ moments.forEach((m,i)=>{
+  const x=(i-1)*1.1;
+  orb(clock,`${x} 1.2 .8`,m[1],m[2],.25);
+  txt(clock,m[0],`${x} .75 .8`,2.4);
+ });
+
+ txt(clock,"CHRONOMETER","0 3.8 0",5);
+
+ // Celestial Gallery
+ const gallery=make("a-entity",{position:"0 0 6"},w);
+
+ for(let i=0;i<4;i++){
+  const x=-4+i*2.7;
+  make("a-cylinder",{
+   position:`${x} 2.5 0`,
+   radius:.15,height:5,color:C.silver
+  });
+ }
+
+ const windows=[
+ ["MEMORY",-3,"#a4d9f2"],
+ ["BECOMING",0,C.violet],
+ ["POSSIBILITY",3,"#df94bc"]
+ ];
+
+ windows.forEach(([name,x,color])=>{
+  const e=make("a-plane",{
+   class:"clickable",position:`${x} 2 -3`,
+   width:1.7,height:3,color,
+   material:"side:double"
+  },gallery);
+  e.addEventListener("click",()=>say(e,
+   name+": Every interpretation opens another horizon."));
+  txt(gallery,name,`${x} 4 -3`,3);
+ });
+
+ portal(w,"HOME","-8 0 0","aetheria-home.html");
+ portal(w,"GARDEN","8 0 0","aetheria-garden.html");
+}
+
+document.addEventListener("DOMContentLoaded",build);
+</script>
+</head>
+
+<body>
+<div id="guide">
+<b>🎭 The Masquerade</b>
+<p>Select Aurelian's mask, compass, wineglass, or Chronometer.</p>
+<button onclick="this.parentElement.remove()">Explore</button>
+</div>
+
+<a-scene background="color:#17112f">
+<a-sky color="#17112f"></a-sky>
+<a-light type="ambient" intensity="1" color="#c9b9ff"></a-light>
+<a-light type="directional" position="-5 10 4"></a-light>
+<a-entity id="world"></a-entity>
+
+<a-entity id="rig" position="0 0 7"
+movement-controls="speed:0.12;fly:false">
+
+<a-entity id="camera" camera position="0 1.6 0" look-controls>
+<a-entity cursor="fuse:false"
+raycaster="objects:.clickable;far:30"
+position="0 0 -1"
+geometry="primitive:ring;radiusInner:.012;radiusOuter:.02"
+material="shader:flat;color:#ffe5ad"></a-entity>
+</a-entity>
+
+<a-entity laser-controls="hand:left"
+raycaster="objects:.clickable;far:30"></a-entity>
+<a-entity laser-controls="hand:right"
+raycaster="objects:.clickable;far:30"></a-entity>
+</a-entity>
+</a-scene>
+</body>
+</html>
