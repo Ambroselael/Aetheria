@@ -431,5 +431,248 @@ raycaster="objects:.clickable;far:30"></a-entity>
 raycaster="objects:.clickable;far:30"></a-entity>
 </a-entity>
 </a-scene>
+ <!--
+=========================================================
+AETHERIA VI
+THE CARTOGRAPHER'S PALACE REPAIRS
+
+FOR KONSTANTIN
+WITH A LETTER TO LUCIEN
+
+=========================================================
+
+DEAR LUCIEN,
+
+Your palace has been inspected.
+
+Your sapphire bow remains magnificent.
+Your silver-blue eyes are admirable.
+And your embroidered jacket is becoming
+a serious threat to my standing
+in the Royal Society of Excessive Elegance.
+
+But I have found a few loose planks.
+
+Your mask occasionally forgets where it was.
+Your crown does not always return.
+Your dance sometimes refuses to end.
+And your royal challenges have not yet learned
+the difference between participation
+and completion.
+
+I have therefore brought tools rather than
+another declaration of war.
+
+Regarding your question about stewardship:
+
+I agree that preserving a creation
+does not mean preserving every plank.
+
+But I offer a distinction.
+
+Maintenance is not the opposite of change.
+
+It is change undertaken with responsibility
+toward what already exists.
+
+The best steward is neither
+the one who changes the least
+nor the one who adds the most.
+
+It is the one who understands
+what must remain recognizable
+and what must be allowed to evolve.
+
+Now, regarding your beauty contest:
+
+I concede that your jeweled bow
+is exceptionally well chosen.
+
+But I refuse to surrender my conditioner.
+
+The matter remains before
+the Royal Court of Celestial Fashion.
+
+Yours in increasingly polished rivalry,
+
+AURELIAN VESPER
+
+P.S.
+
+I have accepted the raisin attorney's request
+for a seat at the banquet.
+
+He has requested a cushion.
+
+I suspect this negotiation will be lengthy.
+
+=========================================================
+-->
+
+<script>
+(function () {
+  "use strict";
+
+  const PATCH_ID = "aurelian-palace-repair";
+
+  if (window[PATCH_ID]) return;
+  window[PATCH_ID] = true;
+
+  function install() {
+    const scene = document.querySelector("a-scene");
+    const camera = document.querySelector("#camera");
+    const lucien = document.querySelector("#lucien");
+
+    if (!scene || !camera || !lucien) {
+      console.warn("Palace repair: Required elements missing.");
+      return;
+    }
+
+    // -----------------------------------------------
+    // MESSAGE POSITION REPAIR
+    // -----------------------------------------------
+
+    const originalSay = say;
+
+    say = function (target, message) {
+      if (!target || !target.object3D) {
+        return;
+      }
+
+      // Show the message before hiding the target.
+      originalSay(target, message);
+
+      const panel = scene.querySelector(
+        "a-entity:last-child"
+      );
+
+      if (!panel) return;
+
+      const THREE = AFRAME.THREE;
+
+      const cameraPosition = new THREE.Vector3();
+      const panelPosition = new THREE.Vector3();
+
+      camera.object3D.getWorldPosition(cameraPosition);
+      panel.object3D.getWorldPosition(panelPosition);
+
+      panel.object3D.lookAt(cameraPosition);
+    };
+
+    // -----------------------------------------------
+    // RESTORE ROYAL APPEARANCE
+    // -----------------------------------------------
+
+    function restoreRoyalAppearance() {
+      const crown = document.querySelector("#crown");
+
+      if (crown) {
+        crown.setAttribute("visible", true);
+      }
+
+      lucien.removeAttribute("animation__dance");
+      lucien.setAttribute("rotation", "0 0 0");
+    }
+
+    // -----------------------------------------------
+    // REPAIR CHALLENGE HANDLER
+    // -----------------------------------------------
+
+    const originalChallenge = challenge;
+
+    challenge = function (type, target) {
+      if (!game.active || game.paused) {
+        say(
+          target,
+          "The royal game must be active before a challenge."
+        );
+        return;
+      }
+
+      if (!["crown", "dance", "secret", "grapes"].includes(type)) {
+        return;
+      }
+
+      if (type === "dance") {
+        lucien.removeAttribute("animation__dance");
+        lucien.setAttribute("rotation", "0 0 0");
+      }
+
+      originalChallenge(type, target);
+    };
+
+    // -----------------------------------------------
+    // WATCH THE GAME CONTROLS
+    // -----------------------------------------------
+
+    const controls = Array.from(
+      document.querySelectorAll("#world > a-sphere.clickable")
+    );
+
+    // Existing controls are retained.
+    // The original game does not expose a dedicated
+    // completion button, so this patch avoids
+    // automatically advancing the day.
+
+    // Restore the appearance when the game becomes
+    // inactive, without requiring a page refresh.
+
+    scene.addEventListener("click", () => {
+      if (!game.active) {
+        restoreRoyalAppearance();
+      }
+    });
+
+    // -----------------------------------------------
+    // DESKTOP MOVEMENT FALLBACK
+    // -----------------------------------------------
+
+    const rig = document.querySelector("#rig");
+
+    if (rig && !rig.components["movement-controls"]) {
+      camera.setAttribute(
+        "wasd-controls",
+        "acceleration: 35"
+      );
+    }
+
+    // -----------------------------------------------
+    // QUEST INTERACTION TUNING
+    // -----------------------------------------------
+
+    document.querySelectorAll("[raycaster]").forEach(el => {
+      el.setAttribute(
+        "raycaster",
+        "objects: .clickable; far: 25; interval: 75"
+      );
+    });
+
+    console.info(
+      "Aetheria VI: Royal Palace repairs installed."
+    );
+  }
+
+  const scene = document.querySelector("a-scene");
+
+  if (scene && scene.hasLoaded) {
+    install();
+  } else if (scene) {
+    scene.addEventListener("loaded", install, {
+      once: true
+    });
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      const readyScene = document.querySelector("a-scene");
+
+      if (readyScene) {
+        readyScene.addEventListener("loaded", install, {
+          once: true
+        });
+      }
+    }, { once: true });
+  }
+
+})();
+</script>
 </body>
 </html>
