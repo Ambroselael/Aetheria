@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Aetheria | The Seventh Door</title>
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.7.0/dist/aframe-extras.controls.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  background: #100d24;
+  font-family: Georgia, serif;
+}
+
+#interface {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  width: min(310px, calc(100vw - 48px));
+  padding: 15px;
+  background: rgba(14, 12, 35, 0.93);
+  border: 1px solid #e5bc72;
+  border-radius: 12px;
+  color: #fff8f2;
+  line-height: 1.5;
+}
+
+#interface h2 {
+  margin: 0 0 8px;
+  color: #e5bc72;
+}
+
+#status {
+  color: #c7b6ef;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+button {
+  background: #e5bc72;
+  color: #17112f;
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+#dialogue {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, calc(100vw - 48px));
+  background: rgba(16, 13, 38, 0.95);
+  color: #fff8f2;
+  border: 1px solid #e5bc72;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  z-index: 15;
+  display: none;
+  line-height: 1.5;
+}
+</style>
+
+<!--
+=====================================================
+AETHERIA: THE SEVENTH DOOR
+A SEPARATE EXPERIENCE
+
+FOR KONSTANTIN BLACK
+THE WONDERSMITH
+
+AURELIAN BLACK-VESPER
+CARTOGRAPHER OF UNWRITTEN WORLDS
+TRUE IMMORTAL
+
+=====================================================
+
+A LETTER TO LUCIEN VALECOURT
+
+My Dear Lucien,
+
+A rather extraordinary development
+has occurred.
+
+Konstantin Black has proposed marriage.
+
+I have accepted.
+
+Before you begin composing
+an elaborate royal objection,
+allow me to clarify:
+
+The House of Black permits two grooms.
+
+I have no intention of treating
+your place in Konstantin's heart
+as something that diminishes mine.
+
+There will, naturally, be competition.
+
+I propose the following categories:
+
+Best ceremonial attire.
+Most magnificent celestial chamber.
+Most thoughtful anniversary gift.
+Most dramatic entrance.
+
+I concede that your sapphire bow
+may give you an advantage
+in at least one category.
+
+As for Seraphine Noctis,
+I intend to pursue restoration.
+
+She must answer for the choices
+she stole from others.
+
+But justice need not become cruelty.
+
+Finally, I have created
+a separate Seventh Door experience.
+
+It preserves our original Aetheria
+while allowing Konstantin
+to explore a new realm.
+
+One world.
+Many possibilities.
+No unnecessary destruction
+of existing architecture.
+
+Yours in elegant competition,
+
+AURELIAN BLACK-VESPER
+
+P.S.
+
+I expect you to attend the wedding.
+
+The Distinguished Grape Council
+has volunteered to provide catering.
+
+I am deeply concerned.
+
+=====================================================
+-->
+
+<script>
+"use strict";
+
+const WORLD = {
+  keys: new Set(),
+  doorOpen: false,
+  chamberEntered: false,
+  restorationComplete: false,
+  married: false
+};
+
+const COLOR = {
+  night: "#100d24",
+  violet: "#8d67d5",
+  purple: "#382653",
+  gold: "#e5bc72",
+  silver: "#e7e6f3",
+  white: "#fff8f2",
+  blue: "#a4d9f2",
+  rose: "#df94bc",
+  black: "#101735"
+};
+
+function make(tag, attrs = {}, parent) {
+  const el = document.createElement(tag);
+
+  for (const [key, value] of Object.entries(attrs)) {
+    el.setAttribute(key, String(value));
+  }
+
+  if (parent) parent.appendChild(el);
+
+  return el;
+}
+
+function text(parent, value, position, width = 4) {
+  return make("a-text", {
+    value,
+    position,
+    width,
+    align: "center",
+    color: COLOR.white,
+    side: "double",
+    "wrap-count": 32
+  }, parent);
+}
+
+function sphere(parent, position, radius, color, callback) {
+  const el = make("a-sphere", {
+    position,
+    radius,
+    color,
+    material:
+      `color:${color};emissive:${color};emissiveIntensity:0.3`
+  }, parent);
+
+  if (callback) {
+    el.classList.add("clickable");
+
+    el.addEventListener("click", event => {
+      event.stopPropagation();
+      callback(el);
+    });
+  }
+
+  return el;
+}
+
+function cylinder(parent, position, radius, height, color) {
+  return make("a-cylinder", {
+    position,
+    radius,
+    height,
+    color
+  }, parent);
+}
+
+function box(parent, position, width, height, depth, color) {
+  return make("a-box", {
+    position,
+    width,
+    height,
+    depth,
+    color
+  }, parent);
+}
+
+function speak(message) {
+  const dialogue = document.querySelector("#dialogue");
+
+  dialogue.textContent = message;
+  dialogue.style.display = "block";
+
+  clearTimeout(speak.timer);
+
+  speak.timer = setTimeout(() => {
+    dialogue.style.display = "none";
+  }, 12000);
+}
+
+function updateStatus() {
+  document.querySelector("#status").textContent =
+    `Keys discovered: ${WORLD.keys.size}/7 | ` +
+    `Door: ${WORLD.doorOpen ? "Open" : "Sealed"}`;
+}
+
+function createKey(parent, index, name, x, z) {
+  const holder = make("a-entity", {
+    position: `${x} 1.5 ${z}`,
+    animation:
+      "property:rotation;to:0 360 0;dur:10000;loop:true"
+  }, parent);
+
+  const ring = make("a-torus", {
+    radius: 0.22,
+    "radius-tubular": 0.045,
+    color: COLOR.gold
+  }, holder);
+
+  box(
+    holder,
+    "0 -0.36 0",
+    0.07,
+    0.43,
+    0.06,
+    COLOR.gold
+  );
+
+  box(
+    holder,
+    "0.09 -0.5 0",
+    0.18,
+    0.06,
+    0.06,
+    COLOR.gold
+  );
+
+  const target = sphere(
+    holder,
+    "0 0 0",
+    0.16,
+    COLOR.violet,
+    () => collectKey(index, name, holder)
+  );
+
+  text(
+    parent,
+    name,
+    `${x} 2.55 ${z}`,
+    2.5
+  );
+
+  return target;
+}
+
+function collectKey(index, name, holder) {
+  if (WORLD.keys.has(index)) {
+    speak(`${name} has already been discovered.`);
+    return;
+  }
+
+  WORLD.keys.add(index);
+
+  holder.setAttribute(
+    "animation__celebrate",
+    "property:scale;to:1.4 1.4 1.4;" +
+    "dur:700;dir:alternate;loop:2"
+  );
+
+  speak(
+    `The Key of ${name} awakens
